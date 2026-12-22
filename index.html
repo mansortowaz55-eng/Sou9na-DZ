@@ -819,7 +819,7 @@
 
   const { error } = await sb
     .from("support_messages")
-    .insert([{ type, contact, message: msg }]);
+        .insert([{ sender_name: type, contact, message: `[${type}] ${msg}` }]);
 
   if (error) {
     alert("Supabase error");
