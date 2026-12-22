@@ -814,12 +814,16 @@
   const contact = document.getElementById("supportContact").value.trim();
   const msg = document.getElementById("supportMsg").value.trim();
 
-  addLog(`[${type}] ${contact}: ${msg}`);
+  addLog("[" + type + "] " + contact + ": " + msg);
   saveAll();
 
   const { error } = await sb
     .from("support_messages")
-        .insert([{ sender_name: type, contact, message: `[${type}] ${msg}` }]);
+    .insert([{
+      sender_name: type,
+      contact: contact,
+      message: "[" + type + "] " + msg
+    }]);
 
   if (error) {
     alert("Supabase error");
@@ -830,7 +834,6 @@
   e.target.reset();
   closeModal("supportModal");
 }
-
 
     function openAdmin() {
       const box = document.getElementById("logsContainer");
