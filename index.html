@@ -808,17 +808,29 @@
       render();
     }
 
-    function submitSupport(e) {
-      e.preventDefault();
-      const type = document.getElementById("supportType").value;
-      const contact = document.getElementById("supportContact").value.trim();
-      const msg = document.getElementById("supportMsg").value.trim();
-      addLog(`[${type}] ${contact}: ${msg}`);
-      saveAll();
-      alert(t("supportSaved"));
-      e.target.reset();
-      closeModal("supportModal");
-    }
+    async function submitSupport(e) {
+  e.preventDefault();
+  const type = document.getElementById("supportType").value;
+  const contact = document.getElementById("supportContact").value.trim();
+  const msg = document.getElementById("supportMsg").value.trim();
+
+  addLog(`[${type}] ${contact}: ${msg}`);
+  saveAll();
+
+  const { error } = await sb
+    .from("support_messages")
+    .insert([{ type, contact, message: msg }]);
+
+  if (error) {
+    alert("Supabase error");
+    return;
+  }
+
+  alert(t("supportSaved"));
+  e.target.reset();
+  closeModal("supportModal");
+}
+
 
     function openAdmin() {
       const box = document.getElementById("logsContainer");
