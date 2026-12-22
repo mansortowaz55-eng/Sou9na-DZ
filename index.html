@@ -844,5 +844,12 @@
 
     applyLang();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://kjqujzgszyaoqowkcmgp.supabase.co";
+  const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
+  
 </body>
 </html>
