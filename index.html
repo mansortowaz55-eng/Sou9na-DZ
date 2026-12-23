@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Sou9na DZ</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --text: #0F172A;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --primary: #2563EB;
+    --primary-ink: #FFFFFF;
+    --mint: #10B981;
+    --danger: #EF4444;
+    --warn: #F59E0B;
+    --glass: rgba(255,255,255,0.78);
+    --blur: 0px;
+    --shadow: 0 1px 3px rgba(15,23,42,0.06);
+  }
+  [data-theme="oled"] {
+    --bg: #000000;
+    --surface: #0A0A0A;
+    --surface-2: #141414;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --border: #1E293B;
+    --glass: rgba(15,23,42,0.76);
+    --shadow: none;
+  }
+  [data-glass="on"] {
+    --surface: var(--glass);
+    --blur: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic", sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 540px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 78px;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 16px; letter-spacing: -0.2px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--primary), var(--mint));
+    box-shadow: 0 0 10px rgba(37,99,235,0.45);
+  }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .pill-btn, .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .pill-btn:active, .icon-btn:active, .btn:active { transform: scale(0.96); }
+  .status-pill {
+    font-size: 11px; padding: 4px 8px; border-radius: 999px;
+    background: rgba(16,185,129,0.14); color: var(--mint); font-weight: 700;
+    white-space: nowrap;
+  }
+  .main-view { flex: 1; padding: 12px 14px 20px; }
+  .card {
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(calc(var(--blur) + 4px));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .card-pad { padding: 12px 14px; }
+  .stories-row {
+    display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px;
+    scrollbar-width: none;
+  }
+  .stories-row::-webkit-scrollbar { display: none; }
+  .story-item {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    min-width: 66px; cursor: pointer;
+  }
+  .story-ring {
+    width: 58px; height: 58px; border-radius: 999px; padding: 2.5px;
+    background: linear-gradient(135deg, var(--primary), var(--mint));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .story-ring.add { background: var(--surface-2); border: 1.5px dashed var(--border); }
+  .story-avatar {
+    width: 100%; height: 100%; border-radius: 999px;
+    background: var(--surface); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px;
+  }
+  .story-label { font-size: 11px; color: var(--muted); max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .chips-row {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    color: var(--text);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .chip.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+
+  .shelf-title {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 800; margin: 14px 0 8px;
+  }
+  .shelf-count { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .shelf-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  .listing-card {
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .listing-media {
+    aspect-ratio: 4/3; background: var(--surface-2); position: relative;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .listing-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge-cat {
+    position: absolute; top: 8px; inset-inline-start: 8px;
+    background: rgba(15,23,42,0.72); color: #fff; font-size: 10px; font-weight: 700;
+    padding: 3px 7px; border-radius: 999px;
+  }
+  .listing-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .listing-title { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .listing-price { font-size: 13px; font-weight: 800; color: var(--primary); }
+  .seller-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    font-size: 11px; color: var(--muted); margin-top: auto;
+  }
+  .seller-link { color: var(--text); font-weight: 700; text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; font-size: 11px; }
+
+  .empty-box {
+    text-align: center;
+    padding: 26px 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .post-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; }
+  .post-user { display: flex; align-items: center; gap: 9px; }
+  .avatar-sm {
+    width: 34px; height: 34px; border-radius: 999px;
+    background: var(--primary); color: #fff; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .post-media { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: var(--surface-2); }
+  .post-actions { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; }
+  .post-actions-left { display: flex; gap: 8px; }
+
+  .reels-stage {
+    width: 100%; max-width: 340px; aspect-ratio: 9/16; margin: 0 auto;
+    border-radius: 20px; background: #0B0F19; color: #F8FAFC;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; border: 1px solid #1E293B;
+  }
+  .reels-empty-text { font-size: 14px; font-weight: 700; color: #E2E8F0; text-align: center; padding: 0 16px; }
+  .reels-stage video { width: 100%; height: 100%; object-fit: cover; }
+
+  .bottom-dock {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 540px;
+    height: 64px;
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 40;
+  }
+  .nav-item {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; font-size: 10px; font-weight: 700; cursor: pointer;
+  }
+  .nav-item.active { color: var(--primary); }
+  .nav-canvas { width: 21px; height: 21px; display: block; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+  .btn-mint { background: var(--mint); color: #fff; border-color: var(--mint); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
+  .input, .select, .textarea {
+    width: 100%; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); border-radius: 12px; padding: 9px 11px; font-size: 13px;
+    font-family: inherit;
+  }
+  .textarea { min-height: 78px; resize: vertical; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+
+  .auth-gate { text-align: center; padding: 24px 16px; }
+  .oauth-btn {
+    width: 100%; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); border-radius: 14px; padding: 12px 14px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .toast {
+    position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+    background: #0F172A; color: #fff; padding: 8px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; z-index: 80; display: none;
+  }
+  .toast.show { display: block; }
+  .vip-banner {
+    background: linear-gradient(135deg, rgba(37,99,235,0.14), rgba(16,185,129,0.14));
+    border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+  }
+  .stars { color: var(--warn); font-size: 13px; }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Sou9na DZ</span>
+    </div>
+    <div class="top-actions">
+      <span class="status-pill" id="connPill">محلي</span>
+      <button class="pill-btn" id="langBtn" type="button">AR</button>
+      <button class="pill-btn" id="supportBtn" type="button">الدعم الفني</button>
+    </div>
+  </header>
+
+  <main class="main-view" id="mainView"></main>
+
+  <nav class="bottom-dock" aria-label="Bottom Navigation">
+    <button class="nav-item" data-tab="reels" type="button">
+      <canvas class="nav-canvas" data-icon="reels" width="42" height="42"></canvas>
+      <span data-i18n="nav_reels">الريلز</span>
+    </button>
+    <button class="nav-item active" data-tab="market" type="button">
+      <canvas class="nav-canvas" data-icon="market" width="42" height="42"></canvas>
+      <span data-i18n="nav_market">السوق</span>
+    </button>
+    <button class="nav-item" data-tab="posts" type="button">
+      <canvas class="nav-canvas" data-icon="posts" width="42" height="42"></canvas>
+      <span data-i18n="nav_posts">المنشورات</span>
+    </button>
+    <button class="nav-item" data-tab="vip" type="button">
+      <canvas class="nav-canvas" data-icon="vip" width="42" height="42"></canvas>
+      <span data-i18n="nav_vip">VIP</span>
+    </button>
+    <button class="nav-item" data-tab="profile" type="button">
+      <canvas class="nav-canvas" data-icon="profile" width="42" height="42"></canvas>
+      <span data-i18n="nav_profile">البروفايل</span>
+    </button>
+  </nav>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "sou9na_dz_clean_v1";
+  const CATEGORIES = [
+    { id: "all", ar: "الكل", fr: "Tout", en: "All" },
+    { id: "accounts", ar: "الحسابات الرقمية", fr: "Comptes", en: "Accounts" },
+    { id: "subscriptions", ar: "الاشتراكات والخدمات", fr: "Abonnements", en: "Subscriptions" },
+    { id: "tech", ar: "الهواتف والتقنية", fr: "Tech", en: "Tech" },
+    { id: "cars", ar: "السيارات", fr: "Autos", en: "Cars" },
+    { id: "fashion", ar: "الملابس", fr: "Mode", en: "Fashion" },
+    { id: "home", ar: "المنزل", fr: "Maison", en: "Home" },
+    { id: "other", ar: "أخرى", fr: "Autre", en: "Other" }
+  ];
+
+  const defaultState = {
+    lang: "ar",
+    theme: "light",
+    glass: false,
+    activeTab: "market",
+    selectedCategory: "all",
+    user: null,
+    vipActive: false,
+    purchasedSellers: [],
+    sellerReviews: {},
+    listings: [],
+    posts: [],
+    stories: [],
+    reels: [],
+    tickets: []
+  };
+
+  let state = loadState();
+
+  function cloneDefault() {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return cloneDefault();
+      return Object.assign(cloneDefault(), JSON.parse(raw));
+    } catch (_) {
+      return cloneDefault();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function t(key) {
+    const dict = {
+      ar: {
+        nav_reels: "الريلز", nav_market: "السوق", nav_posts: "المنشورات", nav_vip: "VIP", nav_profile: "البروفايل",
+        empty_reels: "لا يوجد فيديو لمشاهدته",
+        empty_market: "لا توجد إعلانات بعد. أضف أول إعلان في مجالك.",
+        empty_posts: "لا توجد منشورات حالياً.",
+        empty_vip: "لا توجد عروض VIP مضافة بعد.",
+        support: "الدعم الفني", add_listing: "إضافة إعلان", add_post: "منشور 48سا", add_story: "قصة 24سا",
+        vip_title: "رف VIP — 600 دج / شهر", vip_desc: "أولوية الظهور في المجالات والرف المميز.", vip_activate: "تفعيل VIP (600 دج/شهر)", vip_active: "اشتراك VIP مفعّل",
+        auth_title: "تسجيل الدخول إلى Sou9na DZ", auth_sub: "اختر وسيلة المتابعة لإدارة حسابك وإعلاناتك.",
+        google: "المتابعة عبر Google", microsoft: "المتابعة عبر Microsoft", logout: "تسجيل الخروج",
+        buy_confirm: "شراء وتأكيد الطلب", purchased: "تم تأكيد الشراء", review_title: "تقييم البائع",
+        review_locked: "التقييم متاح فقط بعد تأكيد الشراء من هذا البائع.", submit_review: "إرسال التقييم",
+        conn_local: "محلي"
+      },
+      fr: {
+        nav_reels: "Reels", nav_market: "Marché", nav_posts: "Posts", nav_vip: "VIP", nav_profile: "Profil",
+        empty_reels: "Aucune vidéo à regarder",
+        empty_market: "Aucune annonce pour l'instant. Ajoutez la première.",
+        empty_posts: "Aucune publication pour le moment.",
+        empty_vip: "Aucune offre VIP pour le moment.",
+        support: "Support", add_listing: "Publier", add_post: "Post 48h", add_story: "Story 24h",
+        vip_title: "Espace VIP — 600 DA / mois", vip_desc: "Mise en avant dans les rayons dédiés.", vip_activate: "Activer VIP (600 DA/mois)", vip_active: "VIP actif",
+        auth_title: "Connexion à Sou9na DZ", auth_sub: "Choisissez un fournisseur pour continuer.",
+        google: "Continuer avec Google", microsoft: "Continuer avec Microsoft", logout: "Déconnexion",
+        buy_confirm: "Confirmer l'achat", purchased: "Achat confirmé", review_title: "Avis vendeur",
+        review_locked: "L'avis est réservé aux acheteurs confirmés de ce vendeur.", submit_review: "Publier l'avis",
+        conn_local: "Local"
+      },
+      en: {
+        nav_reels: "Reels", nav_market: "Market", nav_posts: "Posts", nav_vip: "VIP", nav_profile: "Profile",
+        empty_reels: "No video to watch",
+        empty_market: "No listings yet. Add the first one in your category.",
+        empty_posts: "No posts available right now.",
+        empty_vip: "No VIP listings available yet.",
+        support: "Support", add_listing: "New Listing", add_post: "48h Post", add_story: "24h Story",
+        vip_title: "VIP Shelf — 600 DA / month", vip_desc: "Priority placement across category shelves.", vip_activate: "Activate VIP (600 DA/mo)", vip_active: "VIP Active",
+        auth_title: "Sign in to Sou9na DZ", auth_sub: "Choose a provider to manage your profile.",
+        google: "Continue with Google", microsoft: "Continue with Microsoft", logout: "Sign out",
+        buy_confirm: "Confirm Purchase", purchased: "Purchase Verified", review_title: "Seller Reviews",
+        review_locked: "Reviews unlock only after confirming a purchase from this seller.", submit_review: "Submit Review",
+        conn_local: "Local"
+      }
+    };
+    return (dict[state.lang] && dict[state.lang][key]) || key;
+  }
+
+  function applyThemeAndLang() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.setAttribute("data-theme", state.theme === "oled" ? "oled" : "light");
+    document.documentElement.setAttribute("data-glass", state.glass ? "on" : "off");
+    document.getElementById("langBtn").textContent = state.lang.toUpperCase();
+    document.getElementById("supportBtn").textContent = t("support");
+    document.getElementById("connPill").textContent = t("conn_local");
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function initAnimatedBackground() {
+    const canvas = document.getElementById("bgCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let w = 0, h = 0, dpr = 1;
+    const orbs = [
+      { bx: 0.2, by: 0.22, r: 170, sx: 0.00045, sy: 0.00035, px: 0, py: 0, c: [37, 99, 235] },
+      { bx: 0.82, by: 0.35, r: 150, sx: 0.00038, sy: 0.00048, px: 2.1, py: 1.2, c: [16, 185, 129] },
+      { bx: 0.5, by: 0.82, r: 190, sx: 0.00032, sy: 0.0004, px: 4.0, py: 2.7, c: [59, 130, 246] }
+    ];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    function frame(time) {
+      ctx.clearRect(0, 0, w, h);
+      const isOled = state.theme === "oled";
+      const alpha = isOled ? 0.14 : 0.11;
+
+      for (const o of orbs) {
+        const x = (o.bx + Math.sin(time * o.sx + o.px) * 0.14) * w;
+        const y = (o.by + Math.cos(time * o.sy + o.py) * 0.12) * h;
+        const grad = ctx.createRadialGradient(x, y, 8, x, y, o.r);
+        grad.addColorStop(0, `rgba(${o.c[0]},${o.c[1]},${o.c[2]},${alpha})`);
+        grad.addColorStop(1, `rgba(${o.c[0]},${o.c[1]},${o.c[2]},0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, o.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function drawNavIcons() {
+    document.querySelectorAll(".nav-canvas").forEach(cv => {
+      const btn = cv.closest(".nav-item");
+      const active = btn && btn.dataset.tab === state.activeTab;
+      const ctx = cv.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = active ? "#2563EB" : "#64748B";
+      ctx.fillStyle = active ? "#2563EB" : "#64748B";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      const type = cv.dataset.icon;
+      if (type === "reels") {
+        ctx.strokeRect(10, 8, 22, 26);
+        ctx.beginPath(); ctx.moveTo(18, 16); ctx.lineTo(26, 21); ctx.lineTo(18, 26); ctx.closePath(); ctx.fill();
+      } else if (type === "market") {
+        ctx.strokeRect(9, 17, 24, 16);
+        ctx.beginPath(); ctx.moveTo(8, 17); ctx.lineTo(12, 10); ctx.lineTo(30, 10); ctx.lineTo(34, 17); ctx.stroke();
+      } else if (type === "posts") {
+        ctx.strokeRect(10, 9, 22, 24);
+        ctx.beginPath(); ctx.moveTo(15, 16); ctx.lineTo(27, 16); ctx.moveTo(15, 22); ctx.lineTo(27, 22); ctx.moveTo(15, 28); ctx.lineTo(23, 28); ctx.stroke();
+      } else if (type === "vip") {
+        ctx.beginPath(); ctx.moveTo(9, 28); ctx.lineTo(12, 14); ctx.lineTo(21, 22); ctx.lineTo(30, 14); ctx.lineTo(33, 28); ctx.closePath(); ctx.stroke();
+      } else if (type === "profile") {
+        ctx.beginPath(); ctx.arc(21, 15, 5.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(21, 34, 10, Math.PI, 0); ctx.stroke();
+      }
+    });
+  }
+
+  function avgRating(seller) {
+    const list = state.sellerReviews[seller] || [];
+    if (!list.length) return { avg: "—", count: 0 };
+    const sum = list.reduce((a, b) => a + Number(b.stars || 0), 0);
+    return { avg: (sum / list.length).toFixed(1), count: list.length };
+  }
+
+  function render() {
+    applyThemeAndLang();
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+    });
+    drawNavIcons();
+
+    const main = document.getElementById("mainView");
+    if (state.activeTab === "market") main.innerHTML = renderMarket();
+    else if (state.activeTab === "posts") main.innerHTML = renderPosts();
+    else if (state.activeTab === "reels") main.innerHTML = renderReels();
+    else if (state.activeTab === "vip") main.innerHTML = renderVip();
+    else main.innerHTML = renderProfile();
+  }
+
+  function renderMarket() {
+    const chipsHtml = CATEGORIES.map(c => {
+      const label = c[state.lang] || c.ar;
+      return `<button class="chip ${state.selectedCategory === c.id ? "active" : ""}" data-cat="${c.id}" type="button">${label}</button>`;
+    }).join("");
+
+    const shelves = CATEGORIES.filter(c => c.id !== "all" && (state.selectedCategory === "all" || state.selectedCategory === c.id));
+    const shelvesHtml = shelves.map(cat => {
+      const items = state.listings.filter(l => l.category === cat.id);
+      if (!items.length && state.selectedCategory === "all") return "";
+      const cards = items.map(item => {
+        const r = avgRating(item.seller);
+        const catLabel = cat[state.lang] || cat.ar;
+        return `
+          <div class="listing-card">
+            <div class="listing-media">
+              ${item.img ? `<img src="${item.img}" alt="" />` : `<span style="font-size:12px;color:var(--muted);font-weight:700;">${catLabel}</span>`}
+              <span class="badge-cat">${catLabel}</span>
+            </div>
+            <div class="listing-body">
+              <div class="listing-title">${escapeHtml(item.title)}</div>
+              <div class="listing-price">${escapeHtml(item.price)}</div>
+              <div class="seller-row">
+                <button class="seller-link" data-seller="${escapeHtml(item.seller)}" type="button">${escapeHtml(item.seller)}</button>
+                <span class="stars">★ ${r.avg} (${r.count})</span>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+      return `
+        <div class="shelf-title">
+          <span>${cat[state.lang] || cat.ar}</span>
+          <span class="shelf-count">${items.length}</span>
+        </div>
+        <div class="shelf-grid">${cards || `<div class="card empty-box" style="grid-column:1/-1;">${t("empty_market")}</div>`}</div>`;
+    }).join("");
+
+    return `
+      <div class="stories-row">
+        <div class="story-item" data-action="open-story">
+          <div class="story-ring add"><div class="story-avatar">+</div></div>
+          <span class="story-label">${t("add_story")}</span>
+        </div>
+        ${state.stories.map(s => `
+          <div class="story-item" data-view-story="${s.id}">
+            <div class="story-ring"><div class="story-avatar">${escapeHtml(s.author.slice(0,2))}</div></div>
+            <span class="story-label">${escapeHtml(s.author)}</span>
+          </div>`).join("")}
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" data-action="open-listing" type="button">+ ${t("add_listing")}</button>
+      </div>
+      <div class="chips-row">${chipsHtml}</div>
+      ${shelvesHtml || `<div class="card empty-box">${t("empty_market")}</div>`}
+    `;
+  }
+
+  function renderPosts() {
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15px;">${t("nav_posts")} (48h)</strong>
+        <button class="btn btn-primary btn-sm" data-action="open-post" type="button">+ ${t("add_post")}</button>
+      </div>
+      ${state.posts.length ? state.posts.map(p => `
+        <div class="card">
+          <div class="post-header">
+            <div class="post-user">
+              <div class="avatar-sm">${escapeHtml(p.author.slice(0,2))}</div>
+              <div>
+                <div style="font-size:13px;font-weight:700;">${escapeHtml(p.author)}</div>
+                <div style="font-size:11px;color:var(--muted);">48h</div>
+              </div>
+            </div>
+            ${p.expired ? `<button class="btn btn-sm btn-mint" data-renew-post="${p.id}" type="button">↻</button>` : `<button class="btn btn-sm" data-expire-post="${p.id}" type="button">✕</button>`}
+          </div>
+          ${p.img ? `<img class="post-media" src="${p.img}" alt="" />` : ""}
+          <div class="card-pad" style="font-size:13px;line-height:1.5;">${escapeHtml(p.text)}</div>
+          <div class="post-actions">
+            <div class="post-actions-left">
+              <button class="btn btn-sm" data-like-post="${p.id}" type="button">${p.liked ? "♥" : "♡"} ${p.likes}</button>
+            </div>
+          </div>
+        </div>`).join("") : `<div class="card empty-box">${t("empty_posts")}</div>`}
+    `;
+  }
+
+  function renderReels() {
+    if (!state.reels.length) {
+      return `
+        <div class="reels-stage">
+          <div class="reels-empty-text">${t("empty_reels")}</div>
+        </div>`;
+    }
+    const r = state.reels[0];
+    return `
+      <div class="reels-stage">
+        <video src="${r.url}" controls autoplay loop playsinline></video>
+      </div>`;
+  }
+
+  function renderVip() {
+    const vipItems = state.listings.filter(l => l.vip);
+    return `
+      <div class="vip-banner">
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">${t("vip_title")}</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">${t("vip_desc")}</div>
+        <button class="btn ${state.vipActive ? "btn-mint" : "btn-primary"}" data-action="toggle-vip" type="button">
+          ${state.vipActive ? t("vip_active") : t("vip_activate")}
+        </button>
+      </div>
+      ${vipItems.length ? `<div class="shelf-grid">
+        ${vipItems.map(item => `
+          <div class="listing-card">
+            <div class="listing-media">
+              ${item.img ? `<img src="${item.img}" alt="" />` : `<span style="font-size:12px;font-weight:700;color:var(--primary);">VIP</span>`}
+            </div>
+            <div class="listing-body">
+              <div class="listing-title">${escapeHtml(item.title)}</div>
+              <div class="listing-price">${escapeHtml(item.price)}</div>
+              <button class="seller-link" data-seller="${escapeHtml(item.seller)}" type="button">${escapeHtml(item.seller)}</button>
+            </div>
+          </div>`).join("")}
+      </div>` : `<div class="card empty-box">${t("empty_vip")}</div>`}`;
+  }
+
+  function renderProfile() {
+    if (!state.user) {
+      return `
+        <div class="card auth-gate">
+          <h2 style="margin:0 0 6px;font-size:18px;">${t("auth_title")}</h2>
+          <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">${t("auth_sub")}</p>
+          <button class="oauth-btn" data-oauth="google" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.4-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4.1-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4.1 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
+            <span>${t("google")}</span>
+          </button>
+          <button class="oauth-btn" data-oauth="microsoft" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24"><rect x="1" y="1" width="10" height="10" fill="#F25022"/><rect x="13" y="1" width="10" height="10" fill="#7FBA00"/><rect x="1" y="13" width="10" height="10" fill="#00A4EF"/><rect x="13" y="13" width="10" height="10" fill="#FFB900"/></svg>
+            <span>${t("microsoft")}</span>
+          </button>
+        </div>`;
+    }
+    return `
+      <div class="card card-pad">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar-sm">${escapeHtml(state.user.name.slice(0,2))}</div>
+            <div>
+              <div style="font-size:15px;font-weight:800;">${escapeHtml(state.user.name)}</div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(state.user.provider)}</div>
+            </div>
+          </div>
+          <button class="btn btn-sm" data-action="logout" type="button">${t("logout")}</button>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div style="font-size:14px;font-weight:800;margin-bottom:10px;">${state.lang === "fr" ? "Apparence" : state.lang === "en" ? "Appearance" : "المظهر"}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" data-action="toggle-theme" type="button">${state.theme === "oled" ? "OLED" : "Light"}</button>
+          <button class="btn btn-sm" data-action="toggle-glass" type="button">Glass: ${state.glass ? "ON" : "OFF"}</button>
+          <button class="btn btn-sm" data-action="open-support" type="button">${t("support")}</button>
+        </div>
+      </div>`;
+  }
+
+  function openModal(html) {
+    const box = document.getElementById("modalBox");
+    box.innerHTML = html;
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.remove("open");
+  }
+
+  function openSellerModal(seller) {
+    const purchased = state.purchasedSellers.includes(seller);
+    const reviews = state.sellerReviews[seller] || [];
+    const r = avgRating(seller);
+    const reviewsHtml = reviews.length
+      ? reviews.map(rev => `<div class="card card-pad" style="margin-bottom:8px;"><div style="font-size:12px;font-weight:700;">${escapeHtml(rev.by)} • <span class="stars">${"★".repeat(rev.stars)}</span></div><div style="font-size:12px;color:var(--muted);">${escapeHtml(rev.comment)}</div></div>`).join("")
+      : `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">—</div>`;
+
+    openModal(`
+      <div class="modal-head">
+        <strong>${escapeHtml(seller)}</strong>
+        <button class="icon-btn" data-close-modal type="button">✕</button>
+      </div>
+      <div style="font-size:13px;margin-bottom:10px;"><strong class="stars">★ ${r.avg}</strong> (${r.count})</div>
+      <div style="margin-bottom:12px;">
+        <button class="btn ${purchased ? "btn-mint" : "btn-primary"} btn-sm" data-buy-seller="${escapeHtml(seller)}" type="button">
+          ${purchased ? "✓ " + t("purchased") : t("buy_confirm")}
+        </button>
+      </div>
+      <div style="font-size:13px;font-weight:800;margin-bottom:6px;">${t("review_title")}</div>
+      ${reviewsHtml}
+      ${purchased ? `
+        <form id="reviewForm" data-seller="${escapeHtml(seller)}">
+          <div class="field">
+            <label>1 - 5</label>
+            <select class="select" name="stars"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
+          </div>
+          <div class="field"><textarea class="textarea" name="comment" required></textarea></div>
+          <button class="btn btn-primary" type="submit">${t("submit_review")}</button>
+        </form>` : `<div style="font-size:12px;color:var(--muted);padding:8px;background:var(--surface-2);border-radius:10px;">${t("review_locked")}</div>`}
+    `);
+  }
+
+  function openSupportModal() {
+    const ticketsHtml = state.tickets.length
+      ? state.tickets.map(tk => `<div class="card card-pad" style="margin-bottom:8px;"><div style="font-size:12px;font-weight:700;">${escapeHtml(tk.topic)}</div><div style="font-size:12px;color:var(--muted);">${escapeHtml(tk.msg)}</div></div>`).join("")
+      : `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">—</div>`;
+    openModal(`
+      <div class="modal-head">
+        <strong>${t("support")}</strong>
+        <button class="icon-btn" data-close-modal type="button">✕</button>
+      </div>
+      <form id="supportForm">
+        <div class="field">
+          <select class="select" name="topic">
+            <option>Auth</option>
+            <option>Orders</option>
+            <option>VIP 600 DA</option>
+            <option>Bug</option>
+          </select>
+        </div>
+        <div class="field"><textarea class="textarea" name="msg" required></textarea></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-bottom:12px;">OK</button>
+      </form>
+      ${ticketsHtml}
+    `);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  document.addEventListener("click", e => {
+    const navBtn = e.target.closest(".nav-item");
+    if (navBtn) { state.activeTab = navBtn.dataset.tab; saveState(); render(); return; }
+
+    const catBtn = e.target.closest(".chip[data-cat]");
+    if (catBtn) { state.selectedCategory = catBtn.dataset.cat; saveState(); render(); return; }
+
+    if (e.target.closest("#langBtn")) {
+      state.lang = state.lang === "ar" ? "fr" : (state.lang === "fr" ? "en" : "ar");
+      saveState(); render(); return;
+    }
+
+    if (e.target.closest("#supportBtn") || e.target.closest('[data-action="open-support"]')) {
+      openSupportModal(); return;
+    }
+
+    if (e.target.closest("[data-close-modal]") || e.target.id === "modalBackdrop") {
+      closeModal(); return;
+    }
+
+    const sellerBtn = e.target.closest("[data-seller]");
+    if (sellerBtn) { openSellerModal(sellerBtn.dataset.seller); return; }
+
+    const buyBtn = e.target.closest("[data-buy-seller]");
+    if (buyBtn) {
+      const s = buyBtn.dataset.buySeller;
+      if (!state.purchasedSellers.includes(s)) state.purchasedSellers.push(s);
+      saveState(); showToast(t("purchased")); openSellerModal(s); return;
+    }
+
+    const oauthBtn = e.target.closest("[data-oauth]");
+    if (oauthBtn) {
+      const prov = oauthBtn.dataset.oauth;
+      state.user = { name: prov.toUpperCase(), provider: prov.toUpperCase() };
+      saveState(); render(); return;
+    }
+
+    if (e.target.closest('[data-action="logout"]')) { state.user = null; saveState(); render(); return; }
+    if (e.target.closest('[data-action="toggle-theme"]')) { state.theme = state.theme === "oled" ? "light" : "oled"; saveState(); render(); return; }
+    if (e.target.closest('[data-action="toggle-glass"]')) { state.glass = !state.glass; saveState(); render(); return; }
+    if (e.target.closest('[data-action="toggle-vip"]')) { state.vipActive = !state.vipActive; saveState(); render(); return; }
+
+    if (e.target.closest('[data-action="open-listing"]')) {
+      openModal(`
+        <div class="modal-head"><strong>${t("add_listing")}</strong><button class="icon-btn" data-close-modal type="button">✕</button></div>
+        <form id="listingForm">
+          <div class="field"><input class="input" name="title" placeholder="..." required /></div>
+          <div class="field"><input class="input" name="price" placeholder="DA" required /></div>
+          <div class="field"><select class="select" name="category">${CATEGORIES.filter(c=>c.id!=="all").map(c=>`<option value="${c.id}">${c[state.lang] || c.ar}</option>`).join("")}</select></div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">+</button>
+        </form>
+      `); return;
+    }
+
+    if (e.target.closest('[data-action="open-post"]')) {
+      openModal(`
+        <div class="modal-head"><strong>${t("add_post")}</strong><button class="icon-btn" data-close-modal type="button">✕</button></div>
+        <form id="postForm">
+          <div class="field"><textarea class="textarea" name="text" required></textarea></div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">+</button>
+        </form>
+      `); return;
+    }
+
+    if (e.target.closest('[data-action="open-story"]')) {
+      openModal(`
+        <div class="modal-head"><strong>${t("add_story")}</strong><button class="icon-btn" data-close-modal type="button">✕</button></div>
+        <form id="storyForm">
+          <div class="field"><input class="input" name="text" required /></div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">+</button>
+        </form>
+      `); return;
+    }
+
+    const likeBtn = e.target.closest("[data-like-post]");
+    if (likeBtn) {
+      const p = state.posts.find(x => x.id === likeBtn.dataset.likePost);
+      if (p) { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; saveState(); render(); }
+      return;
+    }
+    const expBtn = e.target.closest("[data-expire-post]");
+    if (expBtn) { const p = state.posts.find(x => x.id === expBtn.dataset.expirePost); if (p) { p.expired = true; saveState(); render(); } return; }
+    const renBtn = e.target.closest("[data-renew-post]");
+    if (renBtn) { const p = state.posts.find(x => x.id === renBtn.dataset.renewPost); if (p) { p.expired = false; saveState(); render(); } return; }
+  });
+
+  document.addEventListener("submit", e => {
+    e.preventDefault();
+    const form = e.target;
+    const authorName = state.user ? state.user.name : "User";
+    if (form.id === "listingForm") {
+      const fd = new FormData(form);
+      state.listings.unshift({
+        id: "l" + Date.now(),
+        title: fd.get("title"),
+        price: fd.get("price"),
+        category: fd.get("category"),
+        seller: authorName,
+        vip: state.vipActive,
+        img: ""
+      });
+      saveState(); closeModal(); render();
+    } else if (form.id === "postForm") {
+      const fd = new FormData(form);
+      state.posts.unshift({ id: "p" + Date.now(), author: authorName, text: fd.get("text"), likes: 0, liked: false, expired: false, img: "" });
+      saveState(); closeModal(); render();
+    } else if (form.id === "storyForm") {
+      const fd = new FormData(form);
+      state.stories.unshift({ id: "s" + Date.now(), author: authorName, text: fd.get("text") });
+      saveState(); closeModal(); render();
+    } else if (form.id === "reviewForm") {
+      const seller = form.dataset.seller;
+      const fd = new FormData(form);
+      state.sellerReviews[seller] = state.sellerReviews[seller] || [];
+      state.sellerReviews[seller].unshift({ by: authorName, stars: Number(fd.get("stars")), comment: fd.get("comment") });
+      saveState(); openSellerModal(seller);
+    } else if (form.id === "supportForm") {
+      const fd = new FormData(form);
+      state.tickets.unshift({ id: "t" + Date.now(), topic: fd.get("topic"), msg: fd.get("msg") });
+      saveState(); openSupportModal();
+    }
+  });
+
+  initAnimatedBackground();
+  render();
+})();
+</script>
+</body>
+</html>
