@@ -860,5 +860,69 @@
 
     applyLang();
   </script>
+  <script>
+(() => {
+  const form = document.querySelector('form');
+  if (!form || !window.Sou9naBridge) return;
+
+  const urlInput = form.querySelector('input[placeholder*="تصويرة"], input[placeholder*="صورة"], input[type="url"]');
+  let fileInput = form.querySelector('input[type="file"]');
+
+  if (!fileInput && urlInput && urlInput.parentNode) {
+    fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
+    fileInput.id = 'sou9na-photo-file';
+    fileInput.style.marginTop = '8px';
+    urlInput.parentNode.insertBefore(fileInput, urlInput.nextSibling);
+  }
+
+  let busy = false;
+  form.addEventListener('submit', async (e) => {
+    if (busy) return;
+    const photoFile = fileInput && fileInput.files ? fileInput.files[0] : null;
+    if (!photoFile && (!urlInput || !urlInput.value.trim())) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    busy = true;
+
+    try {
+      const getVal = (selectors) => {
+        for (const sel of selectors) {
+          const el = form.querySelector(sel);
+          if (el && typeof el.value === 'string' && el.value.trim()) return el.value.trim();
+        }
+        return '';
+      };
+
+      const rawPrice = getVal(['[name="price"]', '#price', 'input[type="number"]']);
+      const payload = {
+        title: getVal(['[name="title"]', '#title']) || 'إعلان جديد',
+        category: getVal(['select']) || 'عام',
+        price: Number(rawPrice.replace(/[^\d.]/g, '')) || 0,
+        description: getVal(['textarea']) || '',
+        seller_name: getVal(['[name="seller"]', '#seller']) || 'بائع',
+        wilaya: getVal(['[name="wilaya"]', '#wilaya']) || '',
+        phone: getVal(['[name="phone"]', '#phone']) || '',
+        whatsapp: getVal(['[name="whatsapp"]', '#whatsapp']) || '',
+        image_url: urlInput ? urlInput.value.trim() : '',
+        photoFile
+      };
+
+      const res = await window.Sou9naBridge.submitPendingListing(payload);
+      if (res && res.ok) {
+        alert('تم رفع الإعلان والصورة للمراجعة في Supabase.');
+        form.reset();
+      } else {
+        alert('تعذر الإرسال، راجع الكونسول أو صلاحيات Supabase.');
+      }
+    } finally {
+      busy = false;
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
