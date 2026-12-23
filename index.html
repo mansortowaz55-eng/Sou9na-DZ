@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg?v=4" />
+  <title>Sou9na DZ — سوق الجزائر الشامل</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://kjqujzgszyaoqowkcmgp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_D1Uln8aCJW-otpXlI7eC5g_ZV4uMC0P";
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+  </script>
+  <style>
+    :root {
+      --bg: #f2f7fc;
+      --surface: #ffffff;
+      --primary: #0f4c81;
+      --primary-2: #1b6fb5;
+      --accent: #16a34a;
+      --accent-dark: #15803d;
+      --gold: #d97706;
+      --text: #0f172a;
+      --muted: #5b6b82;
+      --border: #d7e5f3;
+      --shadow: 0 10px 24px rgba(15, 76, 129, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+
+    body {
+      position: relative;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(125deg, #dbeafe 0%, #f0f9ff 35%, #dcfce7 70%, #e0e7ff 100%);
+      background-size: 300% 300%;
+      animation: marketFlow 16s ease infinite;
+    }
+
+    @keyframes marketFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .market-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.35;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .orb.one { top: -80px; right: -80px; background: #0284c7; }
+    .orb.two { bottom: -90px; left: -80px; background: #16a34a; animation-delay: -6s; }
+
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(-45px, 35px) scale(1.12); }
+    }
+
+    .float-icon {
+      position: absolute;
+      font-size: 34px;
+      opacity: 0.14;
+      animation: driftUp linear infinite;
+      user-select: none;
+    }
+    .float-icon:nth-child(3) { left: 8%; bottom: -60px; animation-duration: 22s; }
+    .float-icon:nth-child(4) { left: 26%; bottom: -60px; animation-duration: 28s; animation-delay: -8s; }
+    .float-icon:nth-child(5) { left: 52%; bottom: -60px; animation-duration: 25s; animation-delay: -14s; }
+    .float-icon:nth-child(6) { left: 74%; bottom: -60px; animation-duration: 30s; animation-delay: -4s; }
+    .float-icon:nth-child(7) { left: 90%; bottom: -60px; animation-duration: 24s; animation-delay: -11s; }
+
+    @keyframes driftUp {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15%  { opacity: 0.16; }
+      85%  { opacity: 0.14; }
+      100% { transform: translateY(-120vh) rotate(22deg); opacity: 0; }
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 1280px; margin: auto; padding: 12px 18px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo-wrap {
+      width: 48px; height: 48px; border-radius: 14px;
+      overflow: hidden; border: 1.5px solid var(--border);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.14);
+    }
+    .logo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo-fallback { color: #fff; font-weight: 900; font-size: 16px; display: none; }
+    .brand h1 { font-size: clamp(17px, 2vw, 21px); color: var(--primary); line-height: 1.15; }
+    .brand small { color: var(--muted); font-size: clamp(11px, 1.3vw, 13px); display: block; }
+
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .btn {
+      border: none; border-radius: 11px; padding: 9px 13px; font-weight: 700;
+      cursor: pointer; font-size: 13px; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+    button:active, .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--accent); color: #fff; }
+    .btn-green:hover { background: var(--accent-dark); }
+    .btn-outline { background: #eef5fc; color: var(--primary); border: 1px solid #c8ddf2; }
+    .btn-glass-toggle { background: #f1f5f9; color: var(--primary); border: 1px solid #cbd5e1; }
+
+    .container { max-width: 1280px; margin: auto; padding: 20px 18px 92px; }
+
+    .hero {
+      background: linear-gradient(125deg, var(--primary) 0%, var(--primary-2) 68%, var(--accent) 145%);
+      color: #fff; border-radius: 22px; padding: clamp(18px, 3vw, 32px); box-shadow: var(--shadow);
+      display: grid; gap: 16px; margin-bottom: 22px;
+    }
+    .hero-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .hero-logo {
+      width: 64px; height: 64px; border-radius: 16px; object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.75); background: #fff; flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+    .hero-badge {
+      display: inline-block; width: fit-content;
+      background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .hero h2 { font-size: clamp(20px, 3vw, 28px); line-height: 1.25; }
+    .hero p { font-size: clamp(13px, 1.5vw, 15px); line-height: 1.7; opacity: 0.96; max-width: 82ch; }
+    .search-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    .search-row input, .search-row select {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: none;
+      font-size: 14px; color: var(--text); background: #fff;
+    }
+
+    .section-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .section-title h3 { font-size: clamp(16px, 2vw, 19px); color: var(--primary); }
+
+    .shelves {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .shelf {
+      background: var(--surface); border: 2px solid var(--border); border-radius: 16px;
+      overflow: hidden; cursor: pointer; text-align: inherit; transition: 0.18s;
+      box-shadow: 0 4px 14px rgba(15, 76, 129, 0.05);
+    }
+    .shelf.active, .shelf:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .shelf img { width: 100%; height: 96px; object-fit: cover; display: block; background: #e5eff9; }
+    .shelf .lbl { padding: 9px 10px; font-weight: 700; font-size: 12.5px; color: var(--primary); display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+    .shelf .cnt { background: #ecfdf3; color: var(--accent-dark); padding: 2px 7px; border-radius: 999px; font-size: 11px; flex-shrink: 0; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .empty-box {
+      background: var(--surface); border: 1px dashed #b9d2eb; border-radius: 18px;
+      padding: 32px 20px; text-align: center; color: var(--muted); display: grid; gap: 12px; justify-items: center;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    }
+    .card.vip { border: 2px solid var(--gold); background: linear-gradient(180deg, #fffdf6 0%, #ffffff 35%); }
+    .media { position: relative; height: 195px; background: #e6eff8; cursor: pointer; }
+    .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute; top: 10px; inset-inline-start: 10px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; color: #fff; background: var(--primary);
+    }
+    .badge.vip { background: var(--gold); inset-inline-start: auto; inset-inline-end: 10px; }
+    .price-tag {
+      position: absolute; bottom: 10px; inset-inline-end: 10px; padding: 5px 10px; border-radius: 10px;
+      font-weight: 800; font-size: 13px; background: rgba(15, 23, 42, 0.85); color: #fff;
+    }
+
+    .card-body { padding: 14px; display: grid; gap: 10px; flex: 1; }
+    .title { font-size: 15.5px; font-weight: 800; color: var(--text); cursor: pointer; }
+    .seller-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #f2f7fd; padding: 9px 11px; border-radius: 12px; font-size: 12.5px;
+    }
+    .rating-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+    .stars { color: var(--gold); font-weight: 800; }
+
+    .pay-box {
+      background: #ecfdf3; border: 1px dashed var(--accent); border-radius: 11px;
+      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--accent-dark); font-weight: 700;
+    }
+
+    .socials { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .socials a {
+      font-size: 12px; padding: 8px 6px; border-radius: 9px;
+      background: #eef5fc; color: var(--primary); font-weight: 700; text-decoration: none;
+      border: 1px solid #d5e5f5; text-align: center;
+    }
+    .socials a.wa { background: var(--accent); color: #fff; border: none; grid-column: span 2; }
+
+    .support-fab {
+      position: fixed; bottom: 18px; inset-inline-end: 18px; z-index: 40;
+      background: var(--accent); color: #fff; border-radius: 999px;
+      padding: 12px 18px; box-shadow: 0 12px 24px rgba(22, 163, 74, 0.35);
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; place-items: center; z-index: 50; padding: 14px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: 20px; padding: 20px; display: grid; gap: 11px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+    .form-grid { display: grid; gap: 9px; }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px;
+    }
+    .log-item { background: #f8fafc; border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 12px; margin-bottom: 8px; }
+
+    @media (max-width: 1024px) {
+      .shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .nav { padding: 10px 12px; gap: 8px; }
+      .nav-actions { width: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 2px; flex-wrap: nowrap; }
+      .search-row { grid-template-columns: 1fr; }
+      .shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .shelf img { height: 78px; }
+      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .hero-logo { width: 52px; height: 52px; border-radius: 14px; }
+    }
+
+    body.liquid-glass header {
+      background: rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 32px rgba(15, 76, 129, 0.08);
+    }
+
+    body.liquid-glass .hero {
+      background: linear-gradient(125deg, rgba(15, 76, 129, 0.72), rgba(27, 111, 181, 0.62), rgba(22, 163, 74, 0.62));
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 18px 40px rgba(15, 76, 129, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    body.liquid-glass .card,
+    body.liquid-glass .shelf,
+    body.liquid-glass .empty-box,
+    body.liquid-glass .modal {
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 12px 32px rgba(15, 76, 129, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    body.liquid-glass .btn-outline,
+    body.liquid-glass .btn-glass-toggle,
+    body.liquid-glass .seller-row,
+    body.liquid-glass .log-item {
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    body.liquid-glass .btn-primary {
+      background: rgba(15, 76, 129, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    body.liquid-glass .btn-green,
+    body.liquid-glass .support-fab {
+      background: rgba(22, 163, 74, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+    }
+  </style>
+</head>
+<body>
+  <div class="market-bg" aria-hidden="true">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <span class="float-icon">🛍️</span>
+    <span class="float-icon">📦</span>
+    <span class="float-icon">💳</span>
+    <span class="float-icon">🏷️</span>
+    <span class="float-icon">🛒</span>
+  </div>
+
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo-wrap">
+          <img id="headerLogo" src="./logo.jpg?v=4" alt="Sou9na DZ" class="logo-img" onload="logoLoaded()" onerror="logoFailed()" />
+          <span id="headerFallback" class="logo-fallback">DZ</span>
+        </div>
+        <div>
+          <h1 id="brandTitle">Sou9na DZ</h1>
+          <small id="brandSub">سوق الجزائر الشامل • 58 ولاية</small>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-glass-toggle" id="langBtn" onclick="toggleLang()">Français</button>
+        <button class="btn-glass-toggle" id="uiBtn" onclick="toggleUI()">Liquid Glass</button>
+        <button class="btn-green" id="addBtn" onclick="openModal('addModal')">+ حط إعلانك</button>
+        <button class="btn-outline" id="adminBtn" onclick="openAdmin()">المراقبة</button>
+        <button class="btn-primary" id="supportBtn" onclick="openModal('supportModal')">الدعم الفني</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <img id="heroLogo" src="./logo.jpg?v=4" alt="Sou9na DZ" class="hero-logo" onerror="this.style.display='none'" />
+        <div style="display:grid; gap:6px;">
+          <span class="hero-badge" id="heroBadge">🇩🇿 منصة جزائرية 100% • تواصل مباشر وتقييمات حقيقية</span>
+          <h2 id="heroTitle">Sou9na DZ — سوق الجزائر الشامل</h2>
+        </div>
+      </div>
+      <p id="heroDesc">بيع وشري كلش في بلاصة واحدة ومرتبة برفوف مصوّرة (تليفونات، PC، ألعاب، سيارات، عقارات، حوايج وخدمات). كل بائع عندو بطاقة فيها حساباتو، التقييمات ودعم فني مباشر.</p>
+      <div class="search-row">
+        <input id="searchInput" type="text" placeholder="حوس على سلعة ولا بائع..." oninput="render()" />
+        <select id="wilayaFilter" onchange="render()">
+          <option value="" id="optAllWilayas">كل الولايات</option>
+          <option value="16 - الجزائر">16 - الجزائر</option>
+          <option value="31 - وهران">31 - وهران</option>
+          <option value="48 - غليزان">48 - غليزان</option>
+          <option value="25 - قسنطينة">25 - قسنطينة</option>
+          <option value="19 - سطيف">19 - سطيف</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="vipSection" style="display:none; margin-bottom:20px;">
+      <div class="section-title"><h3 id="vipTitle">⭐ إعلانات VIP المثبتة</h3></div>
+      <div id="vipGrid" class="grid"></div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h3 id="shelvesTitle">رفوف السوق</h3>
+        <button class="btn-outline" id="showAllBtn" onclick="selectShelf('الكل')">شوف الكل</button>
+      </div>
+      <div id="shelves" class="shelves"></div>
+    </section>
+
+    <section id="listingsSection">
+      <div class="section-title">
+        <h3 id="listingsTitle">كامل الإعلانات</h3>
+        <span id="resultsCount" style="font-size:13px; color:var(--muted); font-weight:700;"></span>
+      </div>
+      <div id="listingsGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <button class="support-fab" id="supportFab" onclick="openModal('supportModal')">💬 دعم فني</button>
+
+  <div id="addModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="addModalTitle">زيد بطاقة سلعة وبائع</h3>
+      <form id="addForm" class="form-grid" onsubmit="addListing(event)">
+        <input required name="title" id="inTitle" placeholder="اسم السلعة ولا الخدمة" />
+        <input required name="price" id="inPrice" placeholder="السعر (مثال: 35,000 دج)" />
+        <select name="shelf" id="inShelf">
+          <option value="الهواتف واللوحات">الهواتف واللوحات</option>
+          <option value="الحواسيب واللابتوب">الحواسيب واللابتوب</option>
+          <option value="قطع غيار PC">قطع غيار PC</option>
+          <option value="أجهزة الألعاب">أجهزة الألعاب</option>
+          <option value="السيارات والدراجات">السيارات والدراجات</option>
+          <option value="العقارات">العقارات</option>
+          <option value="الملابس والأحذية">الملابس والأحذية</option>
+          <option value="البيت والكهرومنزلي">البيت والكهرومنزلي</option>
+          <option value="الخدمات والصيانة">الخدمات والصيانة</option>
+        </select>
+        <textarea name="desc" id="inDesc" rows="2" placeholder="وصف خفيف وحالة السلعة"></textarea>
+        <input required name="seller" id="inSeller" placeholder="اسم البائع ولا الحانوت" />
+        <input required name="address" id="inAddress" placeholder="الولاية والعنوان (مثال: 48 - غليزان)" />
+        <input required name="phone" id="inPhone" placeholder="نيميرو التليفون (مثال: 0550000000)" />
+        <input name="whatsapp" id="inWa" placeholder="واتساب دولي بلا + (مثال: 213550000000)" />
+        <input name="facebook" id="inFb" placeholder="رابط فيسبوك" />
+        <input name="instagram" id="inIg" placeholder="رابط إنستغرام" />
+        <input name="tiktok" id="inTt" placeholder="رابط تيك توك" />
+        <input name="rip" id="inRip" placeholder="نيميرو CCP ولا BaridiMob (اختياري)" />
+        <input name="image" id="inImg" placeholder="رابط تصويرة السلعة (اختياري)" />
+        <select name="plan" id="inPlan">
+          <option value="free">عادي (باطل)</option>
+          <option value="vip">VIP مميز في الرف</option>
+          <option value="top">تثبيت في الواجهة</option>
+        </select>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn-outline" id="cancelAddBtn" onclick="closeModal('addModal')">إلغاء</button>
+          <button type="submit" class="btn-green" id="saveAddBtn">حفظ البطاقة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal" id="detailContent"></div>
+  </div>
+
+  <div id="rateModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="rateModalTitle">قيّم البائع</h3>
+      <form id="rateForm" class="form-grid" onsubmit="submitRating(event)">
+        <input type="hidden" id="rateId" />
+        <select id="rateStars">
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★☆ (4)</option>
+          <option value="3">★★★☆☆ (3)</option>
+          <option value="2">★★☆☆☆ (2)</option>
+          <option value="1">★☆☆☆☆ (1)</option>
+        </select>
+        <textarea id="rateComment" rows="2" placeholder="اكتب رأيك (اختياري)"></textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn-outline" id="closeRateBtn" onclick="closeModal('rateModal')">أغلق</button>
+          <button type="submit" class="btn-green" id="saveRateBtn">احفظ التقييم</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="supportModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="supportModalTitle">الدعم الفني وطلبات التفعيل</h3>
+      <form class="form-grid" onsubmit="submitSupport(event)">
+        <select id="supportType">
+          <option value="طلب تفعيل VIP">طلب تفعيل VIP</option>
+          <option value="إبلاغ عن إعلان">تبليغ على إعلان</option>
+          <option value="استفسار">استفسار ولا مساعدة</option>
+        </select>
+        <input id="supportContact" required placeholder="نيميرو تليفونك ولا حسابك" />
+        <textarea id="supportMsg" rows="3" required placeholder="اشرح طلبك ولا المشكل..."></textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn-outline" id="closeSupportBtn" onclick="closeModal('supportModal')">أغلق</button>
+          <button type="submit" class="btn-green" id="sendSupportBtn">ابعث</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="adminModalTitle">سجل النشاط والمراقبة</h3>
+      <div id="logsContainer"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
+        <button class="btn-outline" id="exportBtn" onclick="exportBackup()">تصدير JSON</button>
+        <button class="btn-primary" id="closeAdminBtn" onclick="closeModal('adminModal')">أغلق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function logoLoaded() {
+      const img = document.getElementById("headerLogo");
+      const fb = document.getElementById("headerFallback");
+      if (img && fb) {
+        img.style.display = "block";
+        fb.style.display = "none";
+      }
+    }
+
+    function logoFailed() {
+      const img = document.getElementById("headerLogo");
+      const fb = document.getElementById("headerFallback");
+      const heroLogo = document.getElementById("heroLogo");
+      if (img && fb) {
+        img.style.display = "none";
+        fb.style.display = "grid";
+      }
+      if (heroLogo) heroLogo.style.display = "none";
+    }
+
+    const DEPLOY_THEME = "blue-green";
+    const THEMES = {
+      "blue-green": { primary: "#0f4c81", primary2: "#1b6fb5", accent: "#16a34a" },
+      "ocean-pro": { primary: "#0b3c6d", primary2: "#0284c7", accent: "#0d9488" },
+      "emerald-clean": { primary: "#14532d", primary2: "#0f766e", accent: "#16a34a" }
+    };
+    const theme = THEMES[DEPLOY_THEME] || THEMES["blue-green"];
+    document.documentElement.style.setProperty("--primary", theme.primary);
+    document.documentElement.style.setProperty("--primary-2", theme.primary2);
+    document.documentElement.style.setProperty("--accent", theme.accent);
+
+    const STORAGE_LISTINGS = "sou9na_v4_listings";
+    const STORAGE_LOGS = "sou9na_v4_logs";
+    const STORAGE_UI = "sou9na_v4_ui";
+    const STORAGE_LANG = "sou9na_v4_lang";
+
+    function makeShelfArt(icon, c1, c2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+        </linearGradient></defs>
+        <rect width="400" height="220" fill="url(#g)"/>
+        <circle cx="330" cy="40" r="65" fill="rgba(255,255,255,0.12)"/>
+        <circle cx="60" cy="190" r="55" fill="rgba(255,255,255,0.10)"/>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="82">${icon}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const FALLBACK_IMG = makeShelfArt("🛍️", "#0f4c81", "#16a34a");
+
+    const SHELVES = [
+      { key: "الكل", fr: "Tout", ar: "الكل", img: makeShelfArt("🛍️", "#0f4c81", "#16a34a") },
+      { key: "الهواتف واللوحات", fr: "Téléphones", ar: "الهواتف واللوحات", img: makeShelfArt("📱", "#1d4ed8", "#0ea5e9") },
+      { key: "الحواسيب واللابتوب", fr: "PC & Laptops", ar: "الحواسيب واللابتوب", img: makeShelfArt("💻", "#0f4c81", "#2563eb") },
+      { key: "قطع غيار PC", fr: "Pièces PC", ar: "قطع غيار PC", img: makeShelfArt("⚙️", "#334155", "#0284c7") },
+      { key: "أجهزة الألعاب", fr: "Gaming", ar: "أجهزة الألعاب", img: makeShelfArt("🎮", "#4338ca", "#16a34a") },
+      { key: "السيارات والدراجات", fr: "Auto & Moto", ar: "السيارات والدراجات", img: makeShelfArt("🚗", "#0f172a", "#0d9488") },
+      { key: "العقارات", fr: "Immobilier", ar: "العقارات", img: makeShelfArt("🏠", "#0369a1", "#15803d") },
+      { key: "الملابس والأحذية", fr: "Vêtements", ar: "الملابس والأحذية", img: makeShelfArt("👟", "#1e40af", "#22c55e") },
+      { key: "البيت والكهرومنزلي", fr: "Maison & Électro", ar: "البيت والكهرومنزلي", img: makeShelfArt("🛋️", "#0f766e", "#0284c7") },
+      { key: "الخدمات والصيانة", fr: "Services", ar: "الخدمات والصيانة", img: makeShelfArt("🛠️", "#1e3a8a", "#16a34a") }
+    ];
+
+    const I18N = {
+      ar: {
+        dir: "rtl", langBtn: "Français", uiNormal: "عادي", uiGlass: "Liquid Glass",
+        brandSub: "سوق الجزائر الشامل • 58 ولاية", addBtn: "+ حط إعلانك", adminBtn: "المراقبة", supportBtn: "الدعم الفني", supportFab: "💬 دعم فني",
+        heroBadge: "🇩🇿 منصة جزائرية 100% • تواصل مباشر وتقييمات حقيقية", heroTitle: "Sou9na DZ — سوق الجزائر الشامل",
+        heroDesc: "بيع وشري كلش في بلاصة واحدة ومرتبة برفوف مصوّرة (تليفونات، PC، ألعاب، سيارات، عقارات، حوايج وخدمات). كل بائع عندو بطاقة فيها حساباتو، التقييمات ودعم فني مباشر.",
+        searchPh: "حوس على سلعة ولا بائع...", allWilayas: "كل الولايات", vipTitle: "⭐ إعلانات VIP المثبتة", shelvesTitle: "رفوف السوق",
+        showAll: "شوف الكل", allListings: "كامل الإعلانات", shelfPrefix: "رف: ", adWord: "إعلان",
+        emptyTitle: "ما كاينش إعلانات دروك في هذا القسم", emptySub: "ابدأ وحط أول بطاقة سلعة وبائع.",
+        call: "عيّط", rate: "قيّم", copy: "نسخ", copied: "تم النسخ: ", wa: "واتساب", fb: "فيسبوك", ig: "إنستغرام", tt: "تيك توك",
+        newSeller: "جديد", noDesc: "ما كاينش وصف زايد.", sellerLbl: "البائع:", phoneLbl: "التليفون:", commentsLbl: "التعليقات:",
+        noComments: "ما كاينش تعليقات دروك.", addRateBtn: "زيد تقييم", closeBtn: "أغلق", cancelBtn: "إلغاء", saveCard: "احفظ البطاقة",
+        addModalTitle: "زيد بطاقة سلعة وبائع", rateModalTitle: "قيّم البائع", saveRate: "احفظ التقييم", supportModalTitle: "الدعم الفني وطلبات التفعيل",
+        sendSupport: "ابعث", supportSaved: "تم تسجيل طلبك بنجاح.", adminModalTitle: "سجل النشاط والمراقبة", exportJson: "تصدير JSON", noLogs: "ما كاينش نشاط مسجل دروك."
+      },
+      fr: {
+        dir: "ltr", langBtn: "العربية", uiNormal: "Classique", uiGlass: "Liquid Glass",
+        brandSub: "Marketplace Algérie • 58 Wilayas", addBtn: "+ Publier", adminBtn: "Suivi", supportBtn: "Support", supportFab: "💬 Support",
+        heroBadge: "🇩🇿 Plateforme algérienne 100% • Contact direct & avis vérifiés", heroTitle: "Sou9na DZ — Marketplace d'Algérie",
+        heroDesc: "Achetez et vendez facilement dans 58 wilayas grâce à des rayons organisés (téléphones, PC, gaming, auto, immobilier, mode et services) avec fiches vendeurs complètes et support direct.",
+        searchPh: "Rechercher un produit ou vendeur...", allWilayas: "Toutes les wilayas", vipTitle: "⭐ Annonces VIP épinglées", shelvesTitle: "Rayons du marché",
+        showAll: "Tout voir", allListings: "Toutes les annonces", shelfPrefix: "Rayon : ", adWord: "annonce(s)",
+        emptyTitle: "Aucune annonce dans ce rayon pour le moment", emptySub: "Publiez la première fiche produit et vendeur.",
+        call: "Appeler", rate: "Noter", copy: "Copier", copied: "Copié : ", wa: "WhatsApp", fb: "Facebook", ig: "Instagram", tt: "TikTok",
+        newSeller: "Nouveau", noDesc: "Aucune description supplémentaire.", sellerLbl: "Vendeur :", phoneLbl: "Téléphone :", commentsLbl: "Avis :",
+        noComments: "Aucun avis pour le moment.", addRateBtn: "Ajouter un avis", closeBtn: "Fermer", cancelBtn: "Annuler", saveCard: "Enregistrer",
+        addModalTitle: "Ajouter un produit et vendeur", rateModalTitle: "Noter le vendeur", saveRate: "Enregistrer l'avis", supportModalTitle: "Support technique & activation VIP",
+        sendSupport: "Envoyer", supportSaved: "Votre demande a été enregistrée.", adminModalTitle: "Journal d'activité", exportJson: "Exporter JSON", noLogs: "Aucune activité enregistrée."
+      }
+    };
+
+    let currentLang = localStorage.getItem(STORAGE_LANG) || "ar";
+    let uiMode = localStorage.getItem(STORAGE_UI) || "normal";
+    let activeShelf = "الكل";
+    let listings = [];
+    let logs = [];
+
+    try {
+      listings = JSON.parse(localStorage.getItem(STORAGE_LISTINGS) || "[]");
+      logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || "[]");
+      if (!Array.isArray(listings)) listings = [];
+      if (!Array.isArray(logs)) logs = [];
+    } catch {
+      listings = [];
+      logs = [];
+    }
+
+    function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key; }
+    function shelfLabel(key) { const s = SHELVES.find(x => x.key === key); return s ? (currentLang === "fr" ? s.fr : s.ar) : key; }
+
+    function applyUI() {
+      document.body.classList.toggle("liquid-glass", uiMode === "liquid");
+      document.getElementById("uiBtn").textContent = uiMode === "liquid" ? t("uiNormal") : t("uiGlass");
+    }
+
+    function toggleUI() {
+      uiMode = uiMode === "liquid" ? "normal" : "liquid";
+      localStorage.setItem(STORAGE_UI, uiMode);
+      applyUI();
+    }
+
+    function applyLang() {
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = t("dir");
+      const map = {
+        langBtn: "langBtn", brandSub: "brandSub", addBtn: "addBtn", adminBtn: "adminBtn",
+        supportBtn: "supportBtn", supportFab: "supportFab", heroBadge: "heroBadge", heroTitle: "heroTitle",
+        heroDesc: "heroDesc", optAllWilayas: "allWilayas", vipTitle: "vipTitle", shelvesTitle: "shelvesTitle",
+        showAllBtn: "showAll", addModalTitle: "addModalTitle", cancelAddBtn: "cancelBtn", saveAddBtn: "saveCard",
+        rateModalTitle: "rateModalTitle", closeRateBtn: "closeBtn", saveRateBtn: "saveRate",
+        supportModalTitle: "supportModalTitle", closeSupportBtn: "closeBtn", sendSupportBtn: "sendSupport",
+        adminModalTitle: "adminModalTitle", exportBtn: "exportJson", closeAdminBtn: "closeBtn"
+      };
+      for (const [id, k] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(k);
+      }
+      document.getElementById("searchInput").placeholder = t("searchPh");
+      document.getElementById("listingsTitle").textContent = activeShelf === "الكل" ? t("allListings") : t("shelfPrefix") + shelfLabel(activeShelf);
+      applyUI();
+      renderShelves();
+      render();
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "ar" ? "fr" : "ar";
+      localStorage.setItem(STORAGE_LANG, currentLang);
+      applyLang();
+    }
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_LISTINGS, JSON.stringify(listings));
+      localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
+    }
+
+    function addLog(text) {
+      logs.unshift({ time: new Date().toLocaleString(currentLang === "fr" ? "fr-DZ" : "ar-DZ"), text });
+      saveAll();
+    }
+
+    function avgRating(item) {
+      if (!item.ratings || !item.ratings.length) return t("newSeller");
+      return (item.ratings.reduce((a, b) => a + b, 0) / item.ratings.length).toFixed(1);
+    }
+
+    function safeUrl(url) {
+      if (!url) return "";
+      const trimmed = url.trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+    }
+
+    function renderShelves() {
+      const box = document.getElementById("shelves");
+      box.innerHTML = SHELVES.map(s => {
+        const count = s.key === "الكل" ? listings.length : listings.filter(x => x.shelf === s.key).length;
+        return `
+          <div class="shelf ${activeShelf === s.key ? "active" : ""}" onclick="selectShelf('${s.key}')">
+            <img src="${s.img}" onerror="this.src='${FALLBACK_IMG}'" alt="${shelfLabel(s.key)}" />
+            <div class="lbl"><span>${shelfLabel(s.key)}</span><span class="cnt">${count}</span></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectShelf(key) {
+      activeShelf = key;
+      document.getElementById("listingsTitle").textContent = key === "الكل" ? t("allListings") : t("shelfPrefix") + shelfLabel(key);
+      renderShelves();
+      render();
+      document.getElementById("listingsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cardHTML(item) {
+      const isVip = item.plan === "vip" || item.plan === "top";
+      const wa = (item.whatsapp || "").replace(/\D/g, "");
+      const fb = safeUrl(item.facebook);
+      const ig = safeUrl(item.instagram);
+      const tt = safeUrl(item.tiktok);
+      const ratings = item.ratings || [];
+      return `
+        <article class="card ${isVip ? "vip" : ""}">
+          <div class="media" onclick="openDetail(${item.id})">
+            <img src="${item.image || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${item.title}" />
+            <span class="badge">${shelfLabel(item.shelf)}</span>
+            ${isVip ? `<span class="badge vip">${item.plan === "top" ? "⭐ VIP TOP" : "⭐ VIP"}</span>` : ""}
+            <div class="price-tag">${item.price}</div>
+          </div>
+          <div class="card-body">
+            <div class="title" onclick="openDetail(${item.id})">${item.title}</div>
+            <div class="seller-row">
+              <div><strong>${item.seller}</strong><br><small>${item.address}</small></div>
+              <a class="btn btn-outline" href="tel:${item.phone}">${t("call")}</a>
+            </div>
+            <div class="rating-box">
+              <span class="stars">★ ${avgRating(item)} (${ratings.length})</span>
+              <button class="btn-outline" onclick="openRate(${item.id})">${t("rate")}</button>
+            </div>
+            ${item.rip ? `<div class="pay-box"><span>RIP: ${item.rip}</span><button class="btn-green" onclick="copyText('${item.rip}')">${t("copy")}</button></div>` : ""}
+            <div class="socials">
+              ${wa ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent('Sou9na DZ: ' + item.title)}">${t("wa")}</a>` : ""}
+              ${fb ? `<a target="_blank" rel="noopener" href="${fb}">${t("fb")}</a>` : ""}
+              ${ig ? `<a target="_blank" rel="noopener" href="${ig}">${t("ig")}</a>` : ""}
+              ${tt ? `<a target="_blank" rel="noopener" href="${tt}">${t("tt")}</a>` : ""}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openDetail(id) {
+      const item = listings.find(x => x.id === id);
+      if (!item) return;
+      const comments = item.comments || [];
+      document.getElementById("detailContent").innerHTML = `
+        <img src="${item.image || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" style="width:100%; height:220px; object-fit:cover; border-radius:14px;" />
+        <h3>${item.title}</h3>
+        <p style="font-weight:800; color:var(--primary);">${item.price} • ${shelfLabel(item.shelf)}</p>
+        <p style="font-size:14px; color:var(--muted);">${item.desc || t("noDesc")}</p>
+        <div class="log-item"><strong>${t("sellerLbl")}</strong> ${item.seller} — ${item.address}<br><strong>${t("phoneLbl")}</strong> ${item.phone}</div>
+        <div>
+          <strong style="font-size:13px;">${t("commentsLbl")}</strong>
+          ${comments.length ? comments.map(c => `<div class="log-item">${c}</div>`).join("") : `<p style="font-size:13px; color:var(--muted);">${t("noComments")}</p>`}
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn-outline" onclick="openRate(${item.id})">${t("addRateBtn")}</button>
+          <button class="btn-primary" onclick="closeModal('detailModal')">${t("closeBtn")}</button>
+        </div>
+      `;
+      openModal("detailModal");
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const w = document.getElementById("wilayaFilter").value;
+      const topItems = listings.filter(x => x.plan === "top");
+      const vipSec = document.getElementById("vipSection");
+      vipSec.style.display = topItems.length ? "block" : "none";
+      document.getElementById("vipGrid").innerHTML = topItems.map(cardHTML).join("");
+
+      const filtered = listings.filter(x => {
+        const matchShelf = activeShelf === "الكل" || x.shelf === activeShelf;
+        const matchWilaya = !w || (x.address || "").includes(w);
+        const matchText = !q || `${x.title} ${x.seller} ${x.shelf} ${x.address}`.toLowerCase().includes(q);
+        return matchShelf && matchWilaya && matchText;
+      }).sort((a, b) => (b.plan === "top" ? 2 : b.plan === "vip" ? 1 : 0) - (a.plan === "top" ? 2 : a.plan === "vip" ? 1 : 0));
+
+      document.getElementById("resultsCount").textContent = `${filtered.length} ${t("adWord")}`;
+      document.getElementById("listingsGrid").innerHTML = filtered.length
+        ? filtered.map(cardHTML).join("")
+        : `<div class="empty-box" style="grid-column:1/-1;"><strong>${t("emptyTitle")}</strong><span>${t("emptySub")}</span><button class="btn-green" onclick="openModal('addModal')">${t("addBtn")}</button></div>`;
+    }
+
+    function addListing(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const item = {
+        id: Date.now(), title: fd.get("title").trim(), price: fd.get("price").trim(), shelf: fd.get("shelf"),
+        desc: fd.get("desc").trim(), seller: fd.get("seller").trim(), address: fd.get("address").trim(),
+        phone: fd.get("phone").trim(), whatsapp: fd.get("whatsapp").trim(), facebook: fd.get("facebook").trim(),
+        instagram: fd.get("instagram").trim(), tiktok: fd.get("tiktok").trim(), rip: fd.get("rip").trim(),
+        image: safeUrl(fd.get("image")), plan: fd.get("plan"), ratings: [], comments: []
+      };
+      listings.unshift(item);
+      addLog(`+ ${item.title} (${item.seller})`);
+      saveAll();
+      e.target.reset();
+      closeModal("addModal");
+      renderShelves();
+      render();
+    }
+
+    function openRate(id) { document.getElementById("rateId").value = id; openModal("rateModal"); }
+
+    function submitRating(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("rateId").value);
+      const stars = Number(document.getElementById("rateStars").value);
+      const comment = document.getElementById("rateComment").value.trim();
+      const item = listings.find(x => x.id === id);
+      if (!item) return;
+      item.ratings.push(stars);
+      if (comment) item.comments.push(comment);
+      addLog(`★ ${stars}/5 — ${item.seller}`);
+      saveAll();
+      closeModal("rateModal");
+      document.getElementById("rateForm").reset();
+      render();
+    }
+
+    async function submitSupport(e) {
+      e.preventDefault();
+      const type = document.getElementById("supportType").value;
+      const contact = document.getElementById("supportContact").value.trim();
+      const msg = document.getElementById("supportMsg").value.trim();
+
+      addLog("[" + type + "] " + contact + ": " + msg);
+      saveAll();
+
+      if (!sb) {
+        alert("Supabase error");
+        return;
+      }
+
+      try {
+        const { error } = await sb
+          .from("support_messages")
+          .insert([{
+            sender_name: type,
+            contact: contact,
+            message: "[" + type + "] " + msg
+          }]);
+
+        if (error) {
+          alert("Supabase error");
+          return;
+        }
+      } catch {
+        alert("Supabase error");
+        return;
+      }
+
+      alert(t("supportSaved"));
+      e.target.reset();
+      closeModal("supportModal");
+    }
+
+    function openAdmin() {
+      const box = document.getElementById("logsContainer");
+      box.innerHTML = logs.length
+        ? logs.map(l => `<div class="log-item"><strong>${l.time}</strong><br>${l.text}</div>`).join("")
+        : `<p style='font-size:13px; color:var(--muted);'>${t("noLogs")}</p>`;
+      openModal("adminModal");
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify({ listings, logs }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sou9na-dz-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyText(text) { navigator.clipboard?.writeText(text); alert(t("copied") + text); }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    applyLang();
+  </script>
+</body>
+</html>
