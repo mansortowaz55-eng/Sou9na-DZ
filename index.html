@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-cms="site-title">Sou9na DZ</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --text: #0f172a;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img data-cms="logo" src="" alt="Logo" style="height:48px;display:none;" onload="this.style.display='inline-block'" />
+    <h1 data-cms="site-title">Sou9na DZ</h1>
+  </header>
+
+  <main>
+    <p>مرحباً بك في Sou9na DZ.</p>
+    <button class="btn">تصفح العروض</button>
+  </main>
+
+  <script>
+  (async () => {
+    const SUPABASE_URL = "https://kjqujzgszyaoqowkcmgp.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY"; // مفتاح eyJ... العام
+
+    const STORAGE_KEY = "sou9na_cms_config";
+
+    function applyCmsConfig(cfg) {
+      if (!cfg || typeof cfg !== "object") return;
+
+      const root = document.documentElement;
+      if (cfg.primaryColor) root.style.setProperty("--primary", cfg.primaryColor);
+      if (cfg.accentColor)  root.style.setProperty("--accent", cfg.accentColor);
+      if (cfg.bgColor)      root.style.setProperty("--bg", cfg.bgColor);
+      if (cfg.textColor)    root.style.setProperty("--text", cfg.textColor);
+
+      if (cfg.siteTitle) {
+        document.title = cfg.siteTitle;
+        document.querySelectorAll("[data-cms='site-title']").forEach((el) => {
+          el.textContent = cfg.siteTitle;
+        });
+      }
+
+      if (cfg.logoUrl) {
+        document.querySelectorAll("[data-cms='logo']").forEach((img) => {
+          img.src = cfg.logoUrl;
+          img.style.display = "inline-block";
+        });
+      }
+
+      window.dispatchEvent(new CustomEvent("sou9na:cms-loaded", { detail: cfg }));
+    }
+
+    // تطبيق النسخة المخبأة فوراً لتجنب وميض التنسيق
+    try {
+      const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (cached) applyCmsConfig(cached);
+    } catch (_) {}
+
+    // جلب أحدث cms_config من Supabase REST API
+    try {
+      const endpoint =
+        `${SUPABASE_URL}/rest/v1/sou9na_state` +
+        `?select=cms_config&order=updated_at.desc.nullslast&limit=1`;
+
+      const res = await fetch(endpoint, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          Accept: "application/json",
+        },
+        cache: "no-store",
+      });
+
+      if (!res.ok) return;
+      const rows = await res.json();
+      const row = Array.isArray(rows) ? rows[0] : null;
+      const cfg = row?.cms_config;
+
+      if (cfg && typeof cfg === "object") {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        applyCmsConfig(cfg);
+      }
+    } catch (err) {
+      console.warn("CMS sync skipped:", err);
+    }
+  })();
+  </script>
+</body>
+</html>
