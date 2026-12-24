@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Sou9na DZ — لوحة الإدارة (Admin CMS)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #0b1120;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #3b82f6;
+    --mint: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic", sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 14px 14px 48px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+  .brand-dot {
+    width: 30px; height: 30px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--mint));
+    display: grid; place-items: center; font-size: 14px; color: #fff;
+  }
+  .status-pill {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(16,185,129,0.16); color: var(--mint);
+  }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .card h3 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .input, .select, .textarea {
+    width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 9px 11px; font-size: 13px; font-family: inherit;
+  }
+  .textarea { min-height: 70px; resize: vertical; }
+  input[type="color"] { width: 100%; height: 40px; padding: 2px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 8px 13px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-mint { background: var(--mint); border-color: var(--mint); color: #fff; }
+  .btn-warn { background: var(--warn); border-color: var(--warn); color: #0f172a; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .preview-bar {
+    border-radius: 14px; padding: 14px; border: 1px solid var(--border); margin-top: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #020617; color: #fff; border: 1px solid var(--primary);
+    padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    display: none; z-index: 100;
+  }
+  .toast.show { display: block; }
+  .login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .login-box {
+    width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px; text-align: center;
+  }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .badge {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: rgba(59,130,246,0.2); color: #93c5fd;
+  }
+  .badge.vip { background: rgba(245,158,11,0.22); color: #fcd34d; }
+  .badge.ok { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+  .badge.bad { background: rgba(239,68,68,0.22); color: #fca5a5; }
+  .sql-pre {
+    background: #020617; color: #e2e8f0; padding: 12px; border-radius: 12px;
+    font-size: 11px; overflow: auto; direction: ltr; text-align: left; white-space: pre;
+    border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="brand" style="justify-content:center;margin-bottom:8px;">
+      <span class="brand-dot">A</span>
+      <span>Sou9na DZ — Admin</span>
+    </div>
+    <p class="muted" style="margin:0 0 18px;">أدخل كلمة مرور الإدارة للمتابعة</p>
+    <form id="loginForm">
+      <div class="field">
+        <input class="input" type="password" id="loginPin" placeholder="كلمة المرور" required autofocus style="text-align:center;" />
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;">دخول إلى لوحة الإدارة</button>
+    </form>
+    <div id="loginErr" style="color:var(--danger);font-size:12px;margin-top:10px;min-height:18px;"></div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="adminApp">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot">A</span>
+      <span>لوحة إدارة Sou9na DZ</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="status-pill" id="syncBadge">محلي</span>
+      <button class="btn btn-mint btn-sm" id="btnPublishAll" type="button">حفظ ونشر الكل</button>
+      <button class="btn btn-sm" id="btnLogout" type="button">خروج</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabBar">
+    <button class="tab active" data-tab="design" type="button">المظهر والألوان</button>
+    <button class="tab" data-tab="shelves" type="button">الرفوف والأقسام</button>
+    <button class="tab" data-tab="vip" type="button">الدفع و VIP</button>
+    <button class="tab" data-tab="tickets" type="button">طلبات التفعيل</button>
+    <button class="tab" data-tab="content" type="button">رقابة المحتوى</button>
+    <button class="tab" data-tab="cloud" type="button">الربط السحابي والأمان</button>
+  </nav>
+
+  <main id="panelArea"></main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STATE_KEY = "sou9na_dz_dv_v10";
+  const CMS_KEY = "sou9na_dz_cms_v1";
+  const HASH_KEY = "sou9na_dz_admin_hash_v1";
+  const DEFAULT_PIN_HASH = "5d54cab157a8873f9e00028f2cd142240e8d59594cb84040a27b27f3fd3bc370";
+
+  const DEFAULT_CATS = [
+    { id: "accounts", ar: "الحسابات الرقمية", fr: "Comptes", en: "Accounts", hidden: false },
+    { id: "subscriptions", ar: "الاشتراكات والخدمات", fr: "Abonnements", en: "Subscriptions", hidden: false },
+    { id: "tech", ar: "الهواتف والتقنية", fr: "Tech", en: "Tech", hidden: false },
+    { id: "cars", ar: "السيارات", fr: "Voitures", en: "Cars", hidden: false },
+    { id: "fashion", ar: "الملابس", fr: "Mode", en: "Fashion", hidden: false },
+    { id: "home", ar: "المنزل", fr: "Maison", en: "Home", hidden: false },
+    { id: "other", ar: "أخرى", fr: "Autre", en: "Other", hidden: false }
+  ];
+
+  const DEFAULT_CMS = {
+    theme: {
+      primary: "#0e5a47",
+      bg: "#faf6ec",
+      surface: "#fffdf8",
+      text: "#16302a",
+      mint: "#177558",
+      mode: "light",
+      glass: false,
+      wallpaperUrl: "",
+      heroTitle: "كل ما تحتاجه في سوق واحد",
+      heroSubtitle: "بيع واشري من أي ولاية",
+      heroBtn: "+ حط إعلانك"
+    },
+    categories: DEFAULT_CATS,
+    payment: {
+      rip: "قيد التأكيد",
+      ccp: "قيد التأكيد",
+      ccpKey: "",
+      vipPrice: "600 دج / شهر",
+      note: "بعد التحويل، املأ معلوماتك الحقيقية بدقة بالأسفل لتأكيد التفعيل."
+    },
+    ticketStatuses: {}
+  };
+
+  let activeTab = "design";
+  let cms = loadCMS();
+  let appState = loadAppState();
+
+  function loadCMS() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CMS_KEY) || "null");
+      if (!saved) return JSON.parse(JSON.stringify(DEFAULT_CMS));
+      return {
+        theme: Object.assign({}, DEFAULT_CMS.theme, saved.theme || {}),
+        categories: Array.isArray(saved.categories) && saved.categories.length ? saved.categories : JSON.parse(JSON.stringify(DEFAULT_CATS)),
+        payment: Object.assign({}, DEFAULT_CMS.payment, saved.payment || {}),
+        ticketStatuses: saved.ticketStatuses || {}
+      };
+    } catch (_) {
+      return JSON.parse(JSON.stringify(DEFAULT_CMS));
+    }
+  }
+
+  function loadAppState() {
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "{}") || {}; }
+    catch (_) { return {}; }
+  }
+
+  function saveCMSLocal() {
+    localStorage.setItem(CMS_KEY, JSON.stringify(cms));
+  }
+
+  function saveAppStateLocal() {
+    localStorage.setItem(STATE_KEY, JSON.stringify(appState));
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text || "")));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function updateSyncBadge(text, ok) {
+    const el = document.getElementById("syncBadge");
+    if (!el) return;
+    el.textContent = text;
+    el.style.background = ok ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)";
+    el.style.color = ok ? "#6ee7b7" : "#fcd34d";
+  }
+
+  function getCloudCfg() {
+    return (appState && appState.cloudConfig) || {};
+  }
+
+  function sbHeaders(cfg) {
+    const h = { "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=representation" };
+    if (cfg.anonKey) { h["apikey"] = cfg.anonKey; h["Authorization"] = "Bearer " + cfg.anonKey; }
+    return h;
+  }
+
+  async function pushCMSToCloud() {
+    const cfg = getCloudCfg();
+    saveCMSLocal();
+    if (!cfg.url) {
+      updateSyncBadge("محفوظ محلياً", false);
+      toast("تم الحفظ محلياً (أضف رابط Supabase في تبويب الربط السحابي للنشر لكل الزبائن)");
+      return false;
+    }
+    const base = cfg.url.replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+    try {
+      const res = await fetch(`${base}/rest/v1/sou9na_state?on_conflict=id`, {
+        method: "POST",
+        headers: sbHeaders(cfg),
+        body: JSON.stringify([{ id: "cms_config", data: cms, updated_at: new Date().toISOString() }])
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      updateSyncBadge("منشور سحابياً", true);
+      toast("تم حفظ ونشر التغييرات إلى Supabase بنجاح!");
+      return true;
+    } catch (e) {
+      updateSyncBadge("خطأ مزامنة", false);
+      toast("تم الحفظ محلياً، تعذر النشر السحابي: " + (e.message || e));
+      return false;
+    }
+  }
+
+  async function pullTicketsFromCloud() {
+    const cfg = getCloudCfg();
+    if (!cfg.url) { toast("أضف رابط ومفتاح Supabase أولاً"); return; }
+    const base = cfg.url.replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+    const headers = {};
+    if (cfg.anonKey) { headers["apikey"] = cfg.anonKey; headers["Authorization"] = "Bearer " + cfg.anonKey; }
+    try {
+      const res = await fetch(`${base}/rest/v1/tickets?select=*&order=created_at.desc&limit=50`, { headers });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const rows = await res.json();
+      if (Array.isArray(rows)) {
+        appState.tickets = rows.map(r => ({ id: r.id, message: r.message || r.msg || "", created_at: r.created_at }));
+        saveAppStateLocal();
+        renderPanel();
+        toast(`تم جلب ${rows.length} طلب من Supabase`);
+      }
+    } catch (e) {
+      toast("فشل جلب الطلبات: " + (e.message || e));
+    }
+  }
+
+  function renderPanel() {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === activeTab));
+    const area = document.getElementById("panelArea");
+    if (activeTab === "design") area.innerHTML = renderDesign();
+    else if (activeTab === "shelves") area.innerHTML = renderShelves();
+    else if (activeTab === "vip") area.innerHTML = renderVip();
+    else if (activeTab === "tickets") area.innerHTML = renderTickets();
+    else if (activeTab === "content") area.innerHTML = renderContent();
+    else area.innerHTML = renderCloud();
+  }
+
+  function renderDesign() {
+    const t = cms.theme;
+    return `<div class="card">
+      <h3>ألوان الموقع والمظهر</h3>
+      <div class="grid-3">
+        <div class="field"><label>اللون الرئيسي (Primary)</label><input type="color" id="cPrimary" value="${esc(t.primary)}" /></div>
+        <div class="field"><label>لون الخلفية (Background)</label><input type="color" id="cBg" value="${esc(t.bg)}" /></div>
+        <div class="field"><label>لون البطاقات (Surface)</label><input type="color" id="cSurface" value="${esc(t.surface)}" /></div>
+        <div class="field"><label>لون النصوص (Text)</label><input type="color" id="cText" value="${esc(t.text)}" /></div>
+        <div class="field"><label>لون التأكيد/النجاح (Mint)</label><input type="color" id="cMint" value="${esc(t.mint)}" /></div>
+        <div class="field"><label>الوضع الافتراضي</label>
+          <select class="select" id="cMode">
+            <option value="light" ${t.mode==="light"?"selected":""}>فاتح (Light)</option>
+            <option value="oled" ${t.mode==="oled"?"selected":""}>ليلي (OLED)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="cGlass" ${t.glass?"checked":""} /> تفعيل تأثير الزجاج الشفاف (Glass)
+        </label>
+      </div>
+      <div class="field">
+        <label>رابط صورة خلفية (اختياري)</label>
+        <input class="input" id="cWall" value="${esc(t.wallpaperUrl)}" placeholder="https://..." style="direction:ltr;text-align:left;" />
+      </div>
+      <div class="preview-bar" id="themePreview" style="background:${esc(t.bg)};color:${esc(t.text)};">
+        <div>
+          <strong style="display:block;color:${esc(t.text)};">معاينة سريعة للألوان</strong>
+          <span style="font-size:11px;opacity:.8;">البطاقة بلون ${esc(t.surface)}</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <span style="padding:6px 12px;border-radius:10px;background:${esc(t.primary)};color:#fff;font-size:12px;font-weight:700;">زر رئيسي</span>
+          <span style="padding:6px 12px;border-radius:10px;background:${esc(t.mint)};color:#fff;font-size:12px;font-weight:700;">زر نجاح</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>نصوص الواجهة الرئيسية (Hero)</h3>
+      <div class="field"><label>العنوان الرئيسي</label><input class="input" id="hTitle" value="${esc(t.heroTitle)}" /></div>
+      <div class="field"><label>الوصف الفرعي</label><input class="input" id="hSub" value="${esc(t.heroSubtitle)}" /></div>
+      <div class="field"><label>نص زر إضافة إعلان</label><input class="input" id="hBtn" value="${esc(t.heroBtn)}" /></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="saveDesignBtn" type="button">حفظ المظهر والنصوص</button>
+        <button class="btn" id="resetDesignBtn" type="button">إعادة الألوان الافتراضية</button>
+      </div>
+    </div>`;
+  }
+
+  function renderShelves() {
+    const rows = cms.categories.map((c, i) => `
+      <div class="list-item">
+        <div>
+          <strong>${esc(c.ar)}</strong>
+          <span class="muted"> (${esc(c.fr)} / ${esc(c.en)}) — <code>${esc(c.id)}</code></span>
+          ${c.hidden ? `<span class="badge bad" style="margin-inline-start:6px;">مخفي</span>` : `<span class="badge ok" style="margin-inline-start:6px;">ظاهر</span>`}
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" data-cat-up="${i}" type="button" ${i===0?"disabled":""}>▲</button>
+          <button class="btn btn-sm" data-cat-down="${i}" type="button" ${i===cms.categories.length-1?"disabled":""}>▼</button>
+          <button class="btn btn-sm ${c.hidden?"btn-mint":"btn-warn"}" data-cat-toggle="${i}" type="button">${c.hidden?"إظهار":"إخفاء"}</button>
+          <button class="btn btn-danger btn-sm" data-cat-del="${i}" type="button">حذف</button>
+        </div>
+      </div>`).join("");
+
+    return `<div class="card">
+      <h3>إضافة قسم / رف جديد</h3>
+      <form id="addCatForm">
+        <div class="grid-2">
+          <div class="field"><label>المعرف الإنجليزي (بدون مسافات) *</label><input class="input" name="id" placeholder="مثال: games" required style="direction:ltr;text-align:left;" /></div>
+          <div class="field"><label>الاسم بالعربية *</label><input class="input" name="ar" placeholder="مثال: الألعاب" required /></div>
+          <div class="field"><label>الاسم بالفرنسية</label><input class="input" name="fr" placeholder="Jeux" /></div>
+          <div class="field"><label>الاسم بالإنجليزية</label><input class="input" name="en" placeholder="Games" /></div>
+        </div>
+        <button class="btn btn-primary" type="submit">+ إضافة الرف الجديد</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>الأقسام والرفوف الحالية (${cms.categories.length})</h3>
+      ${rows || `<div class="muted">لا توجد أقسام.</div>`}
+    </div>`;
+  }
+
+  function renderVip() {
+    const p = cms.payment;
+    return `<div class="card">
+      <h3>معلومات الدفع (BaridiMob / CCP) وباقة VIP</h3>
+      <p class="muted" style="margin:0 0 12px;">يمكنك ترك الأرقام «قيد التأكيد» الآن وتغييرها لاحقاً هنا بدون لمس أي كود.</p>
+      <form id="paymentForm">
+        <div class="grid-2">
+          <div class="field"><label>رقم BaridiMob (RIP)</label><input class="input" name="rip" value="${esc(p.rip)}" style="direction:ltr;text-align:left;" /></div>
+          <div class="field"><label>رقم CCP</label><input class="input" name="ccp" value="${esc(p.ccp)}" style="direction:ltr;text-align:left;" /></div>
+          <div class="field"><label>مفتاح CCP (Clé)</label><input class="input" name="ccpKey" value="${esc(p.ccpKey)}" style="direction:ltr;text-align:left;" placeholder="00" /></div>
+          <div class="field"><label>سعر باقة VIP</label><input class="input" name="vipPrice" value="${esc(p.vipPrice)}" /></div>
+        </div>
+        <div class="field"><label>ملاحظة تظهر للزبون في نافذة الدفع</label><textarea class="textarea" name="note">${esc(p.note)}</textarea></div>
+        <button class="btn btn-primary" type="submit">حفظ إعدادات الدفع و VIP</button>
+      </form>
+    </div>`;
+  }
+
+  function renderTickets() {
+    const list = Array.isArray(appState.tickets) ? appState.tickets : [];
+    const rows = list.map((t, i) => {
+      const id = t.id || ("t_" + i);
+      const st = cms.ticketStatuses[id] || "قيد المراجعة";
+      const badgeCls = st === "مفعّل" ? "ok" : (st === "مرفوض" ? "bad" : "vip");
+      const text = t.message || t.msg || "";
+      return `<div class="list-item" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <span class="badge ${badgeCls}">${esc(st)}</span>
+            <span class="muted" style="margin-inline-start:6px;">${t.created_at ? new Date(t.created_at).toLocaleString() : ""}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" data-copy-txt="${esc(text)}" type="button">نسخ</button>
+            <button class="btn btn-mint btn-sm" data-ticket-st="مفعّل" data-ticket-id="${esc(id)}" type="button">قبول / تفعيل</button>
+            <button class="btn btn-danger btn-sm" data-ticket-st="مرفوض" data-ticket-id="${esc(id)}" type="button">رفض</button>
+          </div>
+        </div>
+        <div style="font-size:13px;line-height:1.6;padding:6px 0 2px;">${esc(text)}</div>
+      </div>`;
+    }).join("");
+
+    return `<div class="card">
+      <h3>
+        <span>طلبات تفعيل VIP والدعم (${list.length})</span>
+        <button class="btn btn-primary btn-sm" id="btnPullTickets" type="button">تحديث من Supabase</button>
+      </h3>
+      ${rows || `<div class="muted" style="padding:18px 0;text-align:center;">لا توجد طلبات مسجلة حالياً.</div>`}
+    </div>`;
+  }
+
+  function renderContent() {
+    const listings = Array.isArray(appState.listings) ? appState.listings : [];
+    const posts = Array.isArray(appState.posts) ? appState.posts : [];
+    return `<div class="card">
+      <h3>الإعلانات الحالية (${listings.length})</h3>
+      ${listings.length ? listings.map(l => `
+        <div class="list-item">
+          <div>
+            <strong>${esc(l.title)}</strong> — <span style="color:var(--mint);font-weight:700;">${esc(l.price)}</span>
+            <div class="muted">البائع: ${esc(l.seller)} • القسم: ${esc(l.category)} ${l.vip ? `<span class="badge vip">VIP</span>` : ""}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm ${l.vip?"btn-warn":""}" data-vip-listing="${esc(l.id)}" type="button">${l.vip?"إلغاء VIP":"ترقية VIP"}</button>
+            <button class="btn btn-danger btn-sm" data-del-listing="${esc(l.id)}" type="button">حذف</button>
+          </div>
+        </div>`).join("") : `<div class="muted">لا توجد إعلانات محفوظة محلياً.</div>`}
+    </div>
+
+    <div class="card">
+      <h3>المنشورات الحالية (${posts.length})</h3>
+      ${posts.length ? posts.map(p => `
+        <div class="list-item">
+          <div style="max-width:75%;">
+            <strong>${esc(p.author || "مستخدم")}</strong>
+            <div class="muted">${esc((p.text || "").slice(0, 120))}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" data-del-post="${esc(p.id)}" type="button">حذف</button>
+        </div>`).join("") : `<div class="muted">لا توجد منشورات محفوظة محلياً.</div>`}
+    </div>`;
+  }
+
+  function renderCloud() {
+    const cfg = getCloudCfg();
+    return `<div class="card">
+      <h3>ربط Supabase (مشاركة الإعدادات مع index.html)</h3>
+      <form id="cloudForm">
+        <div class="field"><label>رابط مشروع Supabase (Project URL)</label><input class="input" name="url" value="${esc(cfg.url || "")}" placeholder="https://xxxx.supabase.co" style="direction:ltr;text-align:left;" /></div>
+        <div class="field"><label>المفتاح العام (Anon Public Key)</label><input class="input" name="anonKey" value="${esc(cfg.anonKey || "")}" placeholder="eyJhbGciOi..." style="direction:ltr;text-align:left;" /></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" type="submit">حفظ الربط</button>
+          <button class="btn btn-mint" id="btnExportJson" type="button">تصدير نسخة احتياطية JSON</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>تغيير كلمة مرور الإدارة</h3>
+      <form id="changePinForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input class="input" type="password" name="newPin" placeholder="كلمة المرور الجديدة" required style="flex:1;min-width:180px;" />
+        <button class="btn btn-warn" type="submit">تحديث كلمة المرور</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>تنبيه أمان بسيط</h3>
+      <p class="muted" style="margin:0;line-height:1.7;">
+        تُحفظ كلمة المرور هنا بتشفير <strong>SHA-256</strong> في المتصفح لحماية سريعة للواجهة. لا تضع أبداً مفتاح <code>service_role</code> داخل هذا الملف لأن ملفات GitHub Pages عامة للجميع.
+      </p>
+    </div>`;
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const pin = document.getElementById("loginPin").value;
+    const err = document.getElementById("loginErr");
+    const h = await sha256Hex(pin);
+    const expected = localStorage.getItem(HASH_KEY) || DEFAULT_PIN_HASH;
+    if (h === expected) {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("adminApp").classList.remove("hidden");
+      renderPanel();
+      updateSyncBadge(getCloudCfg().url ? "جاهز للسحابة" : "محلي", Boolean(getCloudCfg().url));
+    } else {
+      err.textContent = "كلمة المرور غير صحيحة.";
+    }
+  });
+
+  document.getElementById("btnLogout").addEventListener("click", () => {
+    document.getElementById("adminApp").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+    document.getElementById("loginPin").value = "";
+    document.getElementById("loginErr").textContent = "";
+  });
+
+  document.getElementById("btnPublishAll").addEventListener("click", () => pushCMSToCloud());
+
+  document.getElementById("tabBar").addEventListener("click", e => {
+    const t = e.target.closest(".tab");
+    if (!t) return;
+    activeTab = t.dataset.tab;
+    renderPanel();
+  });
+
+  document.getElementById("panelArea").addEventListener("click", e => {
+    if (e.target.id === "saveDesignBtn") {
+      cms.theme = {
+        primary: document.getElementById("cPrimary").value,
+        bg: document.getElementById("cBg").value,
+        surface: document.getElementById("cSurface").value,
+        text: document.getElementById("cText").value,
+        mint: document.getElementById("cMint").value,
+        mode: document.getElementById("cMode").value,
+        glass: document.getElementById("cGlass").checked,
+        wallpaperUrl: document.getElementById("cWall").value.trim(),
+        heroTitle: document.getElementById("hTitle").value.trim(),
+        heroSubtitle: document.getElementById("hSub").value.trim(),
+        heroBtn: document.getElementById("hBtn").value.trim()
+      };
+      saveCMSLocal();
+      renderPanel();
+      toast("تم حفظ المظهر والنصوص (اضغط «حفظ ونشر الكل» لإرسالها لـ Supabase)");
+      return;
+    }
+    if (e.target.id === "resetDesignBtn") {
+      cms.theme = JSON.parse(JSON.stringify(DEFAULT_CMS.theme));
+      saveCMSLocal(); renderPanel(); toast("تمت إعادة الألوان الافتراضية"); return;
+    }
+    if (e.target.id === "btnPullTickets") { pullTicketsFromCloud(); return; }
+    if (e.target.id === "btnExportJson") {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ cms, appState }, null, 2)], { type: "application/json" }));
+      a.download = "sou9na-admin-backup.json";
+      a.click();
+      toast("تم تصدير النسخة الاحتياطية");
+      return;
+    }
+    const copyBtn = e.target.closest("[data-copy-txt]");
+    if (copyBtn) { navigator.clipboard?.writeText(copyBtn.dataset.copyTxt || "").catch(()=>{}); toast("تم النسخ"); return; }
+
+    const stBtn = e.target.closest("[data-ticket-st]");
+    if (stBtn) {
+      cms.ticketStatuses[stBtn.dataset.ticketId] = stBtn.dataset.ticketSt;
+      saveCMSLocal(); renderPanel(); toast("تم تحديث حالة الطلب: " + stBtn.dataset.ticketSt); return;
+    }
+
+    const up = e.target.closest("[data-cat-up]");
+    if (up) {
+      const i = Number(up.dataset.catUp);
+      if (i > 0) { const tmp = cms.categories[i-1]; cms.categories[i-1] = cms.categories[i]; cms.categories[i] = tmp; saveCMSLocal(); renderPanel(); }
+      return;
+    }
+    const dn = e.target.closest("[data-cat-down]");
+    if (dn) {
+      const i = Number(dn.dataset.catDown);
+      if (i < cms.categories.length - 1) { const tmp = cms.categories[i+1]; cms.categories[i+1] = cms.categories[i]; cms.categories[i] = tmp; saveCMSLocal(); renderPanel(); }
+      return;
+    }
+    const tog = e.target.closest("[data-cat-toggle]");
+    if (tog) {
+      const i = Number(tog.dataset.catToggle);
+      if (cms.categories[i]) { cms.categories[i].hidden = !cms.categories[i].hidden; saveCMSLocal(); renderPanel(); }
+      return;
+    }
+    const delC = e.target.closest("[data-cat-del]");
+    if (delC) {
+      const i = Number(delC.dataset.catDel);
+      cms.categories.splice(i, 1); saveCMSLocal(); renderPanel(); toast("تم حذف القسم"); return;
+    }
+
+    const vipL = e.target.closest("[data-vip-listing]");
+    if (vipL) {
+      const it = (appState.listings || []).find(x => x.id === vipL.dataset.vipListing);
+      if (it) { it.vip = !it.vip; saveAppStateLocal(); renderPanel(); toast(it.vip ? "تمت ترقية الإعلان إلى VIP" : "تم إلغاء VIP"); }
+      return;
+    }
+    const delL = e.target.closest("[data-del-listing]");
+    if (delL) {
+      appState.listings = (appState.listings || []).filter(x => x.id !== delL.dataset.delListing);
+      saveAppStateLocal(); renderPanel(); toast("تم حذف الإعلان"); return;
+    }
+    const delP = e.target.closest("[data-del-post]");
+    if (delP) {
+      appState.posts = (appState.posts || []).filter(x => x.id !== delP.dataset.delPost);
+      saveAppStateLocal(); renderPanel(); toast("تم حذف المنشور"); return;
+    }
+  });
+
+  document.getElementById("panelArea").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = e.target, fd = new FormData(f);
+    if (f.id === "addCatForm") {
+      const id = (fd.get("id") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      if (!id) { toast("أدخل معرفاً إنجليزياً صالحاً"); return; }
+      if (cms.categories.some(c => c.id === id)) { toast("هذا المعرف موجود بالفعل"); return; }
+      cms.categories.push({ id, ar: (fd.get("ar")||"").trim(), fr: (fd.get("fr")||fd.get("ar")||"").trim(), en: (fd.get("en")||fd.get("ar")||"").trim(), hidden: false });
+      saveCMSLocal(); renderPanel(); toast("تمت إضافة القسم بنجاح");
+    } else if (f.id === "paymentForm") {
+      cms.payment = {
+        rip: (fd.get("rip")||"").trim(),
+        ccp: (fd.get("ccp")||"").trim(),
+        ccpKey: (fd.get("ccpKey")||"").trim(),
+        vipPrice: (fd.get("vipPrice")||"").trim(),
+        note: (fd.get("note")||"").trim()
+      };
+      saveCMSLocal(); toast("تم حفظ إعدادات الدفع و VIP");
+    } else if (f.id === "cloudForm") {
+      appState.cloudConfig = Object.assign({}, appState.cloudConfig || {}, {
+        provider: "supabase",
+        url: (fd.get("url")||"").trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,""),
+        anonKey: (fd.get("anonKey")||"").trim()
+      });
+      saveAppStateLocal();
+      updateSyncBadge(appState.cloudConfig.url ? "جاهز للسحابة" : "محلي", Boolean(appState.cloudConfig.url));
+      toast("تم حفظ إعدادات Supabase");
+    } else if (f.id === "changePinForm") {
+      const np = (fd.get("newPin")||"").trim();
+      if (np.length < 4) { toast("كلمة المرور قصيرة جداً"); return; }
+      const nh = await sha256Hex(np);
+      localStorage.setItem(HASH_KEY, nh);
+      f.reset();
+      toast("تم تحديث كلمة مرور الإدارة");
+    }
+  });
+})();
+</script>
+</body>
+</html>
